@@ -184,7 +184,7 @@ export default function Home() {
       <div className="navlabel">WORKSPACE</div>
       <nav>{nav.map(n=><button key={n} className={tab===n?"nav active":"nav"} onClick={()=>{setTab(n);setNotice("");}}>{n}</button>)}</nav>
       <a className="telegramSupport" href="https://t.me/redlofer" target="_blank" rel="noopener noreferrer">✈ Telegram Support</a>
-      <a className="telegramSupport telegramChannel" href="https://t.me/WaqasInsights" target="_blank" rel="noopener noreferrer">✈ Waqas Insights Telegram</a>
+      <a className="telegramSupport telegramChannel" href="https://t.me/WaqasInsights" target="_blank" rel="noopener noreferrer">✈ Waqas Insights Telegram Channel</a>
       <div className="account"><b>{session.user.email}</b><button onClick={signOut}>Sign out</button></div>
     </aside>
     <section className="content">
