@@ -147,3 +147,12 @@ footer:after{content:"  •  Merry Christmas 🎄";color:#9bcab8;letter-spacing:
 @keyframes premiumMenuIn{from{opacity:0;transform:translateY(-7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:700px){.sidebarTop{padding:0 3px 12px;margin-bottom:9px}.sidebarTop .brand{margin:0 5px}.sidebarTop .brand b{font-size:19px}.sidebarTop .brand small{margin:4px 0 0}.sidebarTop .cornerMenu{top:47px;right:0;width:min(278px,calc(100vw - 26px))}}
 @media(prefers-reduced-motion:reduce){.sidebarTop .cornerMenu{animation:none}}
+
+
+/* Slightly more compact dashboard hero */
+.hero{padding:27px 30px}
+.hero h2{font-size:clamp(27px,3.4vw,37px);margin:12px 0}
+.hero p{font-size:12px;line-height:1.55;margin-bottom:12px}
+.hero small{font-size:9px;letter-spacing:1.5px}
+.hero .primary{padding:10px 14px;font-size:12px}
+@media(max-width:700px){.hero{padding:21px 17px}.hero h2{font-size:28px;margin:10px 0}.hero p{font-size:11px;line-height:1.5}.hero .primary{padding:9px 12px;font-size:11px}}
