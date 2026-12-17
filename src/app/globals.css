@@ -162,3 +162,8 @@ footer:after{content:"  •  Merry Christmas 🎄";color:#9bcab8;letter-spacing:
 .sidebarTop{justify-content:flex-start;gap:12px}
 .sidebarTop .cornerMenuWrap{order:-1;flex:0 0 auto}
 .sidebarTop .brand{order:0;flex:1;min-width:0}
+
+
+/* Align the Telegram Support shortcut to the right side of the sidebar */
+.sidebar > .telegramSupport:not(.telegramChannel){width:max-content;max-width:100%;align-self:flex-end;margin-left:auto;margin-right:4px}
+@media(max-width:700px){.sidebar > .telegramSupport:not(.telegramChannel){margin:8px 0 4px auto}}
