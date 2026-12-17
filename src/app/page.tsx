@@ -93,7 +93,7 @@ export default function Home() {
     try {
       if(mode==="forgot") {
         const {error} = await supabase.auth.resetPasswordForEmail(email.trim(), {
-          redirectTo: window.location.origin + "/?reset=1"
+          redirectTo: "https://waqas-smm.vercel.app/?reset=1"
         });
         setNotice(error ? error.message : "Password reset link sent. Check your email inbox.");
       } else if(mode==="reset") {
