@@ -227,7 +227,7 @@ export default function Home() {
 
   return <main className="app">
     <aside className="sidebar">
-      <div className="brand"><b>WAQAS <i>SMM</i></b><small>MARKETING WORKSPACE</small></div>
+      <div className="sidebarTop"><div className="brand"><b>WAQAS <i>SMM</i></b><small>MARKETING WORKSPACE</small></div><div className="cornerMenuWrap"><button type="button" className="cornerMenuButton" aria-label="Open more options" aria-expanded={cornerMenuOpen} onClick={()=>setCornerMenuOpen(v=>!v)}>⋮</button>{cornerMenuOpen&&<div className="cornerMenu"><button type="button" onClick={()=>{setTab("Settings");setCornerMenuOpen(false);}}>⚙ Settings</button><button type="button" onClick={()=>{setTab("Customer Support");setCornerMenuOpen(false);}}>🎧 Customer Support</button><a href="https://t.me/redlofer" target="_blank" rel="noopener noreferrer" onClick={()=>setCornerMenuOpen(false)}>✈ Telegram Support</a><a href="https://t.me/WaqasInsights" target="_blank" rel="noopener noreferrer" onClick={()=>setCornerMenuOpen(false)}>✈ Telegram Channel</a><button type="button" className="menuSignOut" onClick={()=>{setCornerMenuOpen(false);void signOut();}}>↪ Sign out</button></div>}</div></div>
       <div className="navlabel">WORKSPACE</div>
       <nav>{nav.map(n=><button key={n} className={tab===n?"nav active":"nav"} onClick={()=>{setTab(n);setNotice("");}}>{n}</button>)}</nav>
       <a className="telegramSupport" href="https://t.me/redlofer" target="_blank" rel="noopener noreferrer">✈ Telegram Support</a>
@@ -235,7 +235,7 @@ export default function Home() {
       <div className="account"><b>{session.user.email}</b><button onClick={signOut}>Sign out</button></div>
     </aside>
     <section className="content">
-      <header><div><small className="eyebrow">WAQAS SMM / WORKSPACE</small><h1>{tab}</h1></div><div className="headerActions"><span className="pill">{isAdmin?"Administrator":"Account active"}</span><div className="cornerMenuWrap"><button type="button" className="cornerMenuButton" aria-label="Open more options" aria-expanded={cornerMenuOpen} onClick={()=>setCornerMenuOpen(v=>!v)}>⋮</button>{cornerMenuOpen&&<div className="cornerMenu"><button type="button" onClick={()=>{setTab("Settings");setCornerMenuOpen(false);}}>⚙ Settings</button><button type="button" onClick={()=>{setTab("Customer Support");setCornerMenuOpen(false);}}>🎧 Customer Support</button><a href="https://t.me/redlofer" target="_blank" rel="noopener noreferrer" onClick={()=>setCornerMenuOpen(false)}>✈ Telegram Support</a><a href="https://t.me/WaqasInsights" target="_blank" rel="noopener noreferrer" onClick={()=>setCornerMenuOpen(false)}>✈ Telegram Channel</a><button type="button" className="menuSignOut" onClick={()=>{setCornerMenuOpen(false);void signOut();}}>↪ Sign out</button></div>}</div></div></header>
+      <header><div><small className="eyebrow">WAQAS SMM / WORKSPACE</small><h1>{tab}</h1></div><span className="pill">{isAdmin?"Administrator":"Account active"}</span></header>
       {notice&&<p className="notice">{notice}</p>}
       {tab==="Dashboard"&&<>
         <div className="hero"><small>GROW YOUR DIGITAL PRESENCE</small><h2>Grow your brand.<br/><i>Promote smarter.</i></h2><p>Manage your social campaigns from one simple dashboard.</p><button className="primary" onClick={()=>setTab("New Campaign")}>Create campaign →</button></div>
