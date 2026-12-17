@@ -111,3 +111,81 @@ footer:after{content:"  •  Merry Christmas 🎄";color:#9bcab8;letter-spacing:
 @media(prefers-reduced-motion:reduce){body:before{animation:none}}
 
 .telegramSupport{display:block;text-decoration:none;text-align:center;color:#d8f2ff;background:linear-gradient(110deg,#126b91,#168c80);border:1px solid #35a9a0;border-radius:10px;padding:12px 10px;margin:16px 4px 10px;font-size:11px;font-weight:800;box-shadow:0 7px 18px rgba(14,125,145,.16)}.telegramSupport:hover{filter:brightness(1.12)}@media(max-width:700px){.telegramSupport{margin:8px 0 4px;padding:10px}}
+
+
+/* Compact professional layout */
+.brand{margin-bottom:18px}
+.brand b{font-size:20px}
+.panel{border-radius:12px;margin-bottom:12px;padding:16px;box-shadow:0 10px 28px rgba(0,0,0,.16)}
+.authbox{padding:24px}
+h1{font-size:23px;letter-spacing:-.5px}
+h2{font-size:17px;letter-spacing:-.2px;margin-bottom:12px}
+h3{font-size:14px}
+p{font-size:12px;line-height:1.55}
+label{gap:6px;margin:11px 0;font-size:11px}
+input,select{padding:10px 12px;border-radius:8px;font-size:12px}
+textarea{padding:10px 12px;border-radius:8px;font:inherit;font-size:12px}
+.primary,.secondary{padding:9px 13px;border-radius:8px;font-size:11px}
+.tabs{margin:14px 0}
+.tabs button{padding:8px;font-size:11px}
+.notice{padding:10px 12px;font-size:11px}
+.sidebar{width:220px;padding:20px 13px}
+.sidebar .brand small{margin-bottom:24px}
+.nav{padding:9px 11px;font-size:11px;border-radius:8px}
+.sidebar nav{gap:3px}
+.telegramSupport{padding:9px 8px;margin:12px 3px 7px;font-size:10px}
+.account{padding-top:12px;font-size:9px}
+.content{padding:24px clamp(16px,3vw,42px)}
+header{margin-bottom:20px}
+header h1{font-size:23px}
+.pill{padding:6px 10px;font-size:9px}
+.hero{padding:25px;border-radius:15px;margin-bottom:14px}
+.hero h2{font-size:clamp(26px,3vw,36px);margin:11px 0}
+.hero p{font-size:12px}
+.stats{gap:10px}
+.stats .panel{margin-bottom:16px}
+.stats h2{font-size:21px;margin-top:8px}
+.cards{gap:10px;grid-template-columns:repeat(auto-fit,minmax(185px,1fr))}
+.platform{min-height:88px}
+.platform small{margin-top:8px}
+.form{max-width:640px}
+.hint{padding:9px 10px;font-size:10px}
+table{font-size:10px}
+th,td{padding:9px 9px}
+th{font-size:8px}
+.mini{padding:6px 8px;font-size:9px}
+.actions{gap:4px}
+footer{margin-top:24px;padding:14px 0;font-size:9px}
+@media(max-width:850px){.sidebar{width:195px;padding:17px 10px}.content{padding:20px 16px}}
+@media(max-width:700px){
+ .sidebar{padding:10px 10px 8px}
+ .sidebar .brand{margin:0 4px 8px}
+ .sidebar .brand b{font-size:17px}
+ .sidebar .brand small{font-size:8px;letter-spacing:1.6px;margin:3px 0 8px}
+ .nav{padding:8px 10px;font-size:10px}
+ .telegramSupport{padding:8px;margin:7px 0 3px;font-size:9px}
+ .content{padding:15px 11px}
+ header{margin-bottom:15px}
+ header h1{font-size:20px}
+ .panel{padding:13px;border-radius:11px;margin-bottom:10px}
+ .authbox{padding:20px}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .stats .panel{padding:10px 8px;margin-bottom:10px}
+ .stats .panel>small{font-size:7px;letter-spacing:.5px}
+ .stats h2,.stats .panel h2{font-size:15px;overflow-wrap:anywhere;margin-top:7px}
+ .hero{padding:19px 16px;border-radius:13px}
+ .hero h2{font-size:27px}
+ .hero p{font-size:11px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .cards .panel{padding:12px}
+ .platform{min-height:76px;padding:11px}
+ .platform small{font-size:9px;margin-top:7px}
+ .form{max-width:none}
+ .form label{margin:9px 0}
+ .tablewrap{border-radius:8px}
+ table{min-width:420px;font-size:9px}
+ th,td{padding:8px 7px}
+ .notice{padding:9px 10px;font-size:10px}
+ .pill{font-size:8px;padding:5px 8px}
+ footer{margin-top:18px;padding:12px 0;font-size:8px}
+}
