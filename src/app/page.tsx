@@ -63,6 +63,7 @@ export default function Home() {
     if (!supabase) return;
     const admin = s.user.app_metadata?.role === "admin";
     const uid = s.user.id;
+    const client = supabase;
     const [w,sv,ord,pay,tx,profile,commissions,leaderboard,ticketResult] = await Promise.all([
       supabase.from("wallets").select("balance").eq("user_id",uid).maybeSingle(),
       supabase.from("services").select("*").order("platform"),
@@ -79,7 +80,7 @@ export default function Home() {
     const ticketRows = (ticketResult.data||[]) as Ticket[];
     const ticketsWithUrls = await Promise.all(ticketRows.map(async t => {
       if(!t.attachment_path) return {...t,attachment_url:null};
-      const {data} = await supabase.storage.from("ticket-attachments").createSignedUrl(t.attachment_path,3600);
+      const {data} = await client.storage.from("ticket-attachments").createSignedUrl(t.attachment_path,3600);
       return {...t,attachment_url:data?.signedUrl||null};
     }));
     setTickets(ticketsWithUrls);
