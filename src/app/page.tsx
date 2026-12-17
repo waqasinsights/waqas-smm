@@ -183,6 +183,7 @@ export default function Home() {
       <div className="brand"><b>WAQAS <i>SMM</i></b><small>MARKETING WORKSPACE</small></div>
       <div className="navlabel">WORKSPACE</div>
       <nav>{nav.map(n=><button key={n} className={tab===n?"nav active":"nav"} onClick={()=>{setTab(n);setNotice("");}}>{n}</button>)}</nav>
+      <a className="telegramSupport" href="https://t.me/redlofer" target="_blank" rel="noopener noreferrer">✈ Telegram Support</a>
       <div className="account"><b>{session.user.email}</b><button onClick={signOut}>Sign out</button></div>
     </aside>
     <section className="content">
