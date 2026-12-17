@@ -156,3 +156,9 @@ footer:after{content:"  •  Merry Christmas 🎄";color:#9bcab8;letter-spacing:
 .hero small{font-size:9px;letter-spacing:1.5px}
 .hero .primary{padding:10px 14px;font-size:12px}
 @media(max-width:700px){.hero{padding:21px 17px}.hero h2{font-size:28px;margin:10px 0}.hero p{font-size:11px;line-height:1.5}.hero .primary{padding:9px 12px;font-size:11px}}
+
+
+/* Place the three-dot quick menu on the left edge beside the sidebar brand */
+.sidebarTop{justify-content:flex-start;gap:12px}
+.sidebarTop .cornerMenuWrap{order:-1;flex:0 0 auto}
+.sidebarTop .brand{order:0;flex:1;min-width:0}
