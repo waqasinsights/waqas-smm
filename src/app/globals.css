@@ -84,3 +84,18 @@ footer{border-top:1px solid var(--line);color:#71859e;margin-top:32px;padding:19
 @media(max-width:850px){.sidebar{width:210px;padding:20px 12px}.content{padding:24px 20px}}
 @media(max-width:700px){.app{display:block}.sidebar{position:relative;top:auto;height:auto;width:100%;padding:13px 12px 10px;border-right:0;border-bottom:1px solid #20334b}.sidebar .brand{margin:0 5px 10px;padding:0}.sidebar .brand b{font-size:19px}.sidebar .brand small{margin:4px 0 12px}.navlabel{display:none}.sidebar nav{display:flex;gap:5px;overflow-x:auto;padding:1px 0 5px;scrollbar-width:thin}.nav{flex:0 0 auto;padding:10px 12px;font-size:10px;white-space:nowrap}.nav.active:before{left:10px;right:10px;top:auto;bottom:-1px;width:auto;height:2px}.account{display:none}.content{padding:19px 13px}.stats{grid-template-columns:1fr;gap:0}.stats .panel{margin-bottom:9px}.stats .panel h2{font-size:22px}.hero{padding:24px 20px;border-radius:15px}.hero h2{font-size:32px}.hero p{font-size:12px}header{margin-bottom:20px}header h1{font-size:23px}.pill{font-size:9px;padding:7px 10px}.panel{padding:17px;border-radius:13px}.authbox{padding:23px}.cards{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Winter + New Year seasonal theme */
+body{position:relative;isolation:isolate;background:radial-gradient(ellipse at 78% -10%,rgba(35,116,180,.18),transparent 38%),radial-gradient(ellipse at 8% 95%,rgba(77,170,230,.08),transparent 32%),#070b14}
+body:before{content:"";position:fixed;inset:-110vh 0 0;z-index:5;pointer-events:none;opacity:.48;background-image:radial-gradient(2px 2px at 35px 45px,#eaf8ff 98%,transparent),radial-gradient(1.5px 1.5px at 115px 135px,#c9edff 98%,transparent),radial-gradient(2px 2px at 205px 85px,#fff 98%,transparent),radial-gradient(1px 1px at 275px 185px,#d9f3ff 98%,transparent);background-size:310px 230px;animation:winterSnow 24s linear infinite}
+body:after{content:"✦ 2027";position:fixed;right:18px;bottom:14px;z-index:6;pointer-events:none;color:rgba(151,218,255,.24);font-size:11px;font-weight:850;letter-spacing:3px;text-shadow:0 0 18px rgba(86,189,255,.3)}
+@keyframes winterSnow{from{transform:translateY(0)}to{transform:translateY(110vh)}}
+.app,.auth,.center{position:relative;z-index:1}
+.sidebar{background:rgba(8,17,31,.94);border-right-color:rgba(118,190,235,.22)}
+.panel{border-color:rgba(112,177,220,.24);background:linear-gradient(145deg,rgba(19,35,56,.97),rgba(11,23,40,.97))}
+.hero{background:radial-gradient(circle at 86% 16%,rgba(180,231,255,.23),transparent 27%),linear-gradient(115deg,#123b60,#142b49 62%,#172b43);border-color:#39749a}
+.hero:before{content:"❄  ✦  ❄";position:absolute;right:25px;top:20px;color:rgba(207,241,255,.28);font-size:19px;letter-spacing:10px;pointer-events:none}
+.primary{background:linear-gradient(110deg,#49b8fa,#b4e9ff);border-color:#9bdefd;box-shadow:0 7px 22px rgba(63,173,235,.22)}
+.pill,.notice{border-color:rgba(112,194,239,.38)}
+@media(prefers-reduced-motion:reduce){body:before{animation:none}}
+@media(max-width:700px){body:after{right:9px;bottom:8px;font-size:9px}body:before{opacity:.32}}
