@@ -12,6 +12,7 @@ type Profile = { id:string; email:string|null; full_name:string|null };
 type Wallet = { user_id:string; balance:number };
 type ReferralCommission = { id:string; commission_amount:number; order_total:number; created_at:string; status:string };
 type LeaderboardRow = { referral_code:string; referral_orders:number; total_earned:number };
+type Ticket = { id:string; user_id:string; order_id:string|null; subject:string; message:string; attachment_path:string|null; attachment_url?:string|null; status:string; admin_reply:string|null; created_at:string; replied_at:string|null };
 const money = (n:number) => "PKR " + Number(n||0).toLocaleString("en-PK",{maximumFractionDigits:2});
 const platforms = ["Instagram","YouTube","TikTok","Facebook","Telegram"];
 
@@ -50,13 +51,19 @@ export default function Home() {
   const [orderStatusFilter,setOrderStatusFilter] = useState("All");
   const [adminOrderSearch,setAdminOrderSearch] = useState("");
   const [adminOrderStatus,setAdminOrderStatus] = useState("All");
+  const [tickets,setTickets] = useState<Ticket[]>([]);
+  const [ticketSubject,setTicketSubject] = useState("");
+  const [ticketMessage,setTicketMessage] = useState("");
+  const [ticketOrderId,setTicketOrderId] = useState("");
+  const [ticketFile,setTicketFile] = useState<File|null>(null);
+  const [adminTicketReply,setAdminTicketReply] = useState<Record<string,string>>({});
 
   const isAdmin = session?.user.app_metadata?.role === "admin";
   const refresh = useCallback(async (s:Session) => {
     if (!supabase) return;
     const admin = s.user.app_metadata?.role === "admin";
     const uid = s.user.id;
-    const [w,sv,ord,pay,tx,profile,commissions,leaderboard] = await Promise.all([
+    const [w,sv,ord,pay,tx,profile,commissions,leaderboard,ticketResult] = await Promise.all([
       supabase.from("wallets").select("balance").eq("user_id",uid).maybeSingle(),
       supabase.from("services").select("*").order("platform"),
       supabase.from("orders").select("*").order("created_at",{ascending:false}).limit(admin?100:30),
@@ -64,10 +71,18 @@ export default function Home() {
       supabase.from("transactions").select("*").order("created_at",{ascending:false}).limit(admin?100:30),
       supabase.from("profiles").select("referral_code").eq("id",uid).maybeSingle(),
       supabase.from("referral_commissions").select("id,commission_amount,order_total,created_at,status").eq("referrer_id",uid).order("created_at",{ascending:false}).limit(100),
-      supabase.rpc("get_referral_leaderboard")
+      supabase.rpc("get_referral_leaderboard"),
+      supabase.from("support_tickets").select("*").order("created_at",{ascending:false}).limit(admin?100:30)
     ]);
     setBalance(Number(w.data?.balance||0)); setReferralCode(profile.data?.referral_code||""); setReferralCommissions(commissions.data||[]); setReferralLeaderboard(leaderboard.data||[]); setServices(sv.data||[]);
     setOrders(ord.data||[]); setPayments(pay.data||[]); setTransactions(tx.data||[]);
+    const ticketRows = (ticketResult.data||[]) as Ticket[];
+    const ticketsWithUrls = await Promise.all(ticketRows.map(async t => {
+      if(!t.attachment_path) return {...t,attachment_url:null};
+      const {data} = await supabase.storage.from("ticket-attachments").createSignedUrl(t.attachment_path,3600);
+      return {...t,attachment_url:data?.signedUrl||null};
+    }));
+    setTickets(ticketsWithUrls);
     if(admin) {
       const [p,allW] = await Promise.all([
         supabase.from("profiles").select("id,email,full_name"),
@@ -162,7 +177,7 @@ export default function Home() {
   </main>;
 
   const userName=(id:string)=>profiles.find(p=>p.id===id)?.full_name||profiles.find(p=>p.id===id)?.email||id.slice(0,8);
-  const nav=["Dashboard","New Campaign","Services","My Orders","Wallet","Transactions","Referral","Settings",...(isAdmin?["Admin"]:[])];
+  const nav=["Dashboard","New Campaign","Services","My Orders","Customer Support","Wallet","Transactions","Referral","Settings",...(isAdmin?["Admin"]:[])];
   const chosen=services.find(s=>s.id===serviceId);
   async function createOrder(e:FormEvent) {
     e.preventDefault(); if(!supabase||!session) return; setBusy(true);
@@ -176,6 +191,32 @@ export default function Home() {
     setNotice(error?.message||"Payment request sent for verification.");
     if(!error){setAmount("");setReference("");await refresh(session);setTab("Transactions");} setBusy(false);
   }
+  async function createTicket(e:FormEvent) {
+    e.preventDefault(); if(!supabase||!session) return;
+    if(ticketFile && (!["image/jpeg","image/png","image/webp"].includes(ticketFile.type) || ticketFile.size>5*1024*1024)) { setNotice("Please attach a JPG, PNG or WEBP image up to 5 MB."); return; }
+    setBusy(true); let attachmentPath:string|null=null;
+    try {
+      if(ticketFile) {
+        const safeName=ticketFile.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+        attachmentPath=session.user.id+"/"+Date.now()+"-"+safeName;
+        const {error:uploadError}=await supabase.storage.from("ticket-attachments").upload(attachmentPath,ticketFile,{contentType:ticketFile.type,upsert:false});
+        if(uploadError) throw uploadError;
+      }
+      const {error}=await supabase.from("support_tickets").insert({user_id:session.user.id,order_id:ticketOrderId.trim()||null,subject:ticketSubject.trim(),message:ticketMessage.trim(),attachment_path:attachmentPath});
+      if(error) throw error;
+      setTicketSubject("");setTicketMessage("");setTicketOrderId("");setTicketFile(null);
+      setNotice("Support ticket submitted successfully."); await refresh(session);
+    } catch(err) { if(attachmentPath) await supabase.storage.from("ticket-attachments").remove([attachmentPath]); setNotice(err instanceof Error?err.message:"Could not submit ticket."); }
+    finally { setBusy(false); }
+  }
+  async function updateTicket(id:string,updates:Partial<Ticket>) {
+    if(!supabase||!session||!isAdmin) return; setBusy(true);
+    const payload:Record<string,unknown>={...updates,updated_at:new Date().toISOString()};
+    if(typeof updates.admin_reply==="string") payload.replied_at=new Date().toISOString();
+    const {error}=await supabase.from("support_tickets").update(payload).eq("id",id);
+    setNotice(error?.message||"Ticket updated."); if(!error) await refresh(session); setBusy(false);
+  }
+
   async function addService(e:FormEvent) {
     e.preventDefault(); if(!supabase||!session) return; setBusy(true);
     const {error}=await supabase.from("services").insert({platform:newPlatform,service_name:newService,description:newDescription||null,price_per_1000:Number(newPrice),active:true});
@@ -204,6 +245,12 @@ export default function Home() {
       {tab==="My Orders"&&<div className="panel"><h2>My orders</h2><div className="form"><label>Search orders<input value={orderSearch} onChange={e=>setOrderSearch(e.target.value)} placeholder="Search by link or order ID"/></label><label>Filter by status<select value={orderStatusFilter} onChange={e=>setOrderStatusFilter(e.target.value)}>{["All","pending","processing","completed","rejected","cancelled","partial","failed"].map(x=><option key={x} value={x}>{x==="All"?"All statuses":x.charAt(0).toUpperCase()+x.slice(1)}</option>)}</select></label></div><Table headers={["Order ID","Link","Quantity","Total","Status"]} rows={orders.filter(o=>(orderStatusFilter==="All"||o.status.toLowerCase()===orderStatusFilter)&&(o.post_link.toLowerCase().includes(orderSearch.toLowerCase())||o.id.toLowerCase().includes(orderSearch.toLowerCase()))).map(o=>[o.id.slice(0,8),o.post_link,String(o.quantity),money(o.total_cost),o.status])}/></div>}
       {tab==="Wallet"&&<><div className="hero"><small>YOUR CURRENT BALANCE</small><h2>{money(balance)}</h2><p>Funds are credited after payment verification.</p></div>{(paymentMethod==="JazzCash"||paymentMethod==="Easypaisa")&&<div className="panel"><small>PAYMENT ACCOUNT DETAILS</small><h2>Muhammad Waqas</h2><p><b>Account number:</b> 03481574114</p><p><b>Available methods:</b> JazzCash / Easypaisa</p><p className="hint">Send your payment to this account, then enter the transaction reference below and submit your request. Your wallet will be credited after admin verification.</p></div>}{paymentMethod==="Binance / USDT"&&<div className="panel"><small>BINANCE DEPOSIT DETAILS</small><h2>USDT · BEP20 (BSC)</h2><p><b>Network:</b> BNB Smart Chain (BEP20) — select BEP20 only</p><p><b>Wallet address:</b><br/><code>0x043a8c390744550bb2f2a3ab3b5af6b180c81206</code></p><div style={{display:"flex",justifyContent:"center",padding:"16px"}}><img src={"https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=0x043a8c390744550bb2f2a3ab3b5af6b180c81206"} alt="USDT BEP20 deposit QR code" width="240" height="240"/></div><p className="hint">Send USDT on the BEP20 network only. Sending through another network may result in permanent loss. After transfer, enter the transaction hash (TxID) below. Funds are credited after admin verification.</p></div>}{paymentMethod==="Bank Transfer"&&<div className="panel"><small>BANK DEPOSIT DETAILS</small><h2>Meezan Bank</h2><p><b>Account Name:</b> Muhammad Waqas</p><p><b>IBAN:</b><br/><code>PK11MEZN0000300114513649</code></p><div style={{display:"flex",justifyContent:"center",padding:"16px"}}><img src={"https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=PK11MEZN0000300114513649"} alt="Meezan Bank IBAN QR code" width="240" height="240"/></div><p className="hint">Scan the QR code or copy the IBAN to make your bank transfer. Enter the transaction reference below. Funds are credited after admin verification.</p></div>}<form className="panel form" onSubmit={createPayment}><h2>Request wallet top-up</h2><label>Payment method<select value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value)}>{["JazzCash","Easypaisa","Bank Transfer","Binance / USDT"].map(x=><option key={x}>{x}</option>)}</select></label><label>Amount (PKR)<input type="number" min="1" max="10000000" step=".01" required value={amount} onChange={e=>setAmount(e.target.value)}/></label><label>Transaction reference<input value={reference} onChange={e=>setReference(e.target.value)} placeholder="Transaction ID"/></label><button className="primary" disabled={busy}>Submit payment request</button></form></>}
       {tab==="Referral"&&<><div className="hero"><small>YOUR REFERRAL LINK · 5% COMMISSION</small><h2>Invite friends.<br/><i>Earn rewards.</i></h2><p>Share your link. When a referred user completes a paid order, 5% of that order total is credited to your wallet.</p><div className="panel"><b>{referralCode||"Preparing your referral code…"}</b><p style={{wordBreak:"break-all"}}>{typeof window!=="undefined"&&referralCode?window.location.origin+"/?ref="+referralCode:""}</p><button className="primary" disabled={!referralCode} onClick={()=>{void navigator.clipboard.writeText(window.location.origin+"/?ref="+referralCode).then(()=>setNotice("Referral link copied."));}}>Copy referral link</button></div></div><div className="stats"><div className="panel"><small>REFERRAL EARNINGS</small><h2>{money(referralCommissions.reduce((sum,x)=>sum+Number(x.commission_amount||0),0))}</h2></div><div className="panel"><small>COMPLETED REFERRAL ORDERS</small><h2>{referralCommissions.length}</h2></div></div><div className="panel"><h2>🏆 Top 10 Referral Leaders</h2><p className="hint">Ranked by total completed referral commission. Referral codes are shown instead of personal details.</p><Table headers={["Rank","Referral code","Completed orders","Total earned"]} rows={referralLeaderboard.map((x,i)=>[String(i+1),x.referral_code,String(x.referral_orders),money(x.total_earned)])}/></div><div className="panel"><h2>Referral commissions</h2><Table headers={["Order total","Your 5% commission","Date"]} rows={referralCommissions.map(x=>[money(x.order_total),money(x.commission_amount),new Date(x.created_at).toLocaleDateString()])}/><p className="hint">Commission is credited automatically when your referred user order is marked completed by the admin.</p></div></>}
+      {tab==="Customer Support"&&<>
+        <form className="panel form" onSubmit={createTicket}><h2>Submit a support ticket</h2><p className="hint">Tell us what happened. Add your Order ID and a screenshot if it helps.</p><label>Subject<input required minLength={3} maxLength={120} value={ticketSubject} onChange={e=>setTicketSubject(e.target.value)} placeholder="e.g. Order not starting"/></label><label>Related Order ID (optional)<select value={ticketOrderId} onChange={e=>setTicketOrderId(e.target.value)}><option value="">No order selected</option>{orders.map(o=><option key={o.id} value={o.id}>{o.id.slice(0,8)} · {o.status}</option>)}</select></label><label>Describe your issue<textarea required minLength={5} maxLength={5000} rows={5} value={ticketMessage} onChange={e=>setTicketMessage(e.target.value)} placeholder="Explain the issue clearly…"/></label><label>Screenshot (optional, JPG/PNG/WEBP · max 5 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setTicketFile(e.target.files?.[0]||null)}/></label>{ticketFile&&<small>{ticketFile.name}</small>}<button className="primary" disabled={busy}>Submit ticket</button></form>
+        <div className="panel"><h2>My support tickets</h2><Table headers={["Ticket","Order ID","Status","Created","Screenshot"]} rows={tickets.map(t=>[t.subject,t.order_id?t.order_id.slice(0,8):"—",t.status.replaceAll("_"," "),new Date(t.created_at).toLocaleDateString(),t.attachment_url?<a href={t.attachment_url} target="_blank" rel="noopener noreferrer">View image</a>:"—"])}/>
+        {tickets.map(t=><div className="panel" key={t.id}><small>TICKET · {t.id.slice(0,8)} · {t.status.replaceAll("_"," ").toUpperCase()}</small><h3>{t.subject}</h3><p>{t.message}</p>{t.admin_reply&&<div className="notice"><b>Support reply:</b><p>{t.admin_reply}</p></div>}</div>)}
+        </div>
+      </>}
       {tab==="Transactions"&&<div className="panel"><h2>Wallet transactions</h2><Table headers={["Type","Amount","Status","Date"]} rows={transactions.map(t=>[t.transaction_type.replaceAll("_"," "),money(t.amount),t.status,new Date(t.created_at).toLocaleDateString()])}/><h3>Payment requests</h3><Table headers={["Method","Amount","Status"]} rows={payments.map(p=>[p.payment_method,money(p.amount),p.status])}/></div>}
       {tab==="Settings"&&<div className="panel"><h2>Account</h2><p>{session.user.email}</p><p>Role: {isAdmin?"Administrator":"Customer"}</p><button className="secondary" onClick={signOut}>Sign out</button></div>}
       {tab==="Admin"&&isAdmin&&<>
@@ -212,6 +259,9 @@ export default function Home() {
         <div className="panel"><h2>Payment verification</h2><Table headers={["Customer","Method / Ref","Amount","Status","Actions"]} rows={payments.map(p=>[userName(p.user_id),p.payment_method+" / "+(p.reference_number||"—"),money(p.amount),p.status,p.status==="pending"?<span className="actions"><button className="mini approve" disabled={busy} onClick={()=>void adminAction("admin_approve_payment",p.id)}>Approve</button><button className="mini reject" disabled={busy} onClick={()=>void adminAction("admin_reject_payment",p.id)}>Reject</button></span>:"—"])}/></div>
         <div className="panel"><h2>Order fulfilment</h2><Table headers={["Customer / Link","Qty","Cost","Status","Actions"]} rows={orders.filter(o=>(adminOrderStatus==="All"||o.status.toLowerCase()===adminOrderStatus)&&(o.post_link.toLowerCase().includes(adminOrderSearch.toLowerCase())||o.id.toLowerCase().includes(adminOrderSearch.toLowerCase())||userName(o.user_id).toLowerCase().includes(adminOrderSearch.toLowerCase())||(profiles.find(p=>p.id===o.user_id)?.email||"").toLowerCase().includes(adminOrderSearch.toLowerCase()))).map(o=>[userName(o.user_id)+" · "+o.post_link,String(o.quantity),money(o.total_cost),o.status,o.status==="pending"?<span className="actions"><button className="mini approve" disabled={busy} onClick={()=>void adminAction("admin_approve_order",o.id)}>Approve & charge</button><button className="mini reject" disabled={busy} onClick={()=>void adminAction("admin_reject_order",o.id)}>Reject</button></span>:o.status==="processing"?<span className="actions"><button className="mini approve" disabled={busy} onClick={()=>void adminAction("admin_complete_order",o.id)}>Complete</button><button className="mini reject" disabled={busy} onClick={()=>void adminAction("admin_refund_order",o.id)}>Refund</button></span>:"—"])}/></div>
         <form className="panel form" onSubmit={addService}><h2>Add service</h2><label>Platform<select value={newPlatform} onChange={e=>setNewPlatform(e.target.value)}>{platforms.map(p=><option key={p}>{p}</option>)}</select></label><label>Service name<input required value={newService} onChange={e=>setNewService(e.target.value)}/></label><label>Description<input value={newDescription} onChange={e=>setNewDescription(e.target.value)}/></label><label>Price per 1,000 (PKR)<input type="number" min=".01" step=".01" required value={newPrice} onChange={e=>setNewPrice(e.target.value)}/></label><button className="primary" disabled={busy}>Add service</button></form>
+        <div className="panel"><h2>Customer support tickets</h2><Table headers={["Customer","Subject / Message","Order ID","Status","Attachment"]} rows={tickets.map(t=>[userName(t.user_id),<span>{t.subject}<br/><small>{t.message}</small></span>,t.order_id?t.order_id.slice(0,8):"—",t.status.replaceAll("_"," "),t.attachment_url?<a href={t.attachment_url} target="_blank" rel="noopener noreferrer">View image</a>:"—"])}/>
+        {tickets.map(t=><div className="panel" key={t.id}><small>{userName(t.user_id)} · {t.id.slice(0,8)}</small><h3>{t.subject}</h3><p>{t.message}</p>{t.attachment_url&&<p><a href={t.attachment_url} target="_blank" rel="noopener noreferrer">Open attached screenshot</a></p>}<label>Status<select value={t.status} onChange={e=>void updateTicket(t.id,{status:e.target.value})}><option value="open">Open</option><option value="in_progress">In Progress</option><option value="resolved">Resolved</option></select></label><label>Reply to customer<textarea rows={3} value={adminTicketReply[t.id]??t.admin_reply??""} onChange={e=>setAdminTicketReply(v=>({...v,[t.id]:e.target.value}))}/></label><button className="primary" disabled={busy} onClick={()=>void updateTicket(t.id,{admin_reply:adminTicketReply[t.id]??t.admin_reply??""})}>Save reply</button></div>)}
+        </div>
         <div className="panel"><h2>Customer wallets</h2><Table headers={["Customer","Email","Balance"]} rows={wallets.map(w=>[userName(w.user_id),profiles.find(p=>p.id===w.user_id)?.email||"—",money(w.balance)])}/></div>
       </>}
       <footer>© {new Date().getFullYear()} Waqas SMM · Built for smarter social growth.</footer>
