@@ -227,7 +227,38 @@ export default function Home() {
 
   return <main className="app">
     <aside className="sidebar">
-      <div className="sidebarTop"><div className="brand"><b>WAQAS <i>SMM</i></b><small>MARKETING WORKSPACE</small></div><div className="cornerMenuWrap"><button type="button" className={cornerMenuOpen?"cornerMenuButton isOpen":"cornerMenuButton"} aria-label="Open quick menu" aria-expanded={cornerMenuOpen} onClick={()=>setCornerMenuOpen(v=>!v)}><span></span><span></span><span></span></button>{cornerMenuOpen&&<div className="cornerMenu"><div className="menuHeading"><small>QUICK ACCESS</small><b>Workspace menu</b></div><button type="button" className="menuItem" onClick={()=>{setTab("Settings");setCornerMenuOpen(false);}}><span className="menuIcon">⚙</span><span><b>Settings</b><small>Account preferences</small></span><span className="menuArrow">›</span></button><button type="button" className="menuItem" onClick={()=>{setTab("Customer Support");setCornerMenuOpen(false);}}><span className="menuIcon">◉</span><span><b>Customer Support</b><small>Get help with an issue</small></span><span className="menuArrow">›</span></button><a className="menuItem" href="https://t.me/redlofer" target="_blank" rel="noopener noreferrer" onClick={()=>setCornerMenuOpen(false)}><span className="menuIcon">➤</span><span><b>Telegram Support</b><small>Chat with our team</small></span><span className="menuArrow">↗</span></a><a className="menuItem" href="https://t.me/WaqasInsights" target="_blank" rel="noopener noreferrer" onClick={()=>setCornerMenuOpen(false)}><span className="menuIcon">◈</span><span><b>Telegram Channel</b><small>News and announcements</small></span><span className="menuArrow">↗</span></a><div className="menuDivider"></div><button type="button" className="menuItem menuSignOut" onClick={()=>{setCornerMenuOpen(false);void signOut();}}><span className="menuIcon">↪</span><span><b>Sign out</b><small>Leave your account</small></span></button></div>}</div></div>
+      <div className="sidebarTop">
+        <div className="brand"><b>WAQAS <i>SMM</i></b><small>MARKETING WORKSPACE</small></div>
+        <div className="cornerMenuWrap">
+          <button type="button" className={cornerMenuOpen?"cornerMenuButton isOpen":"cornerMenuButton"} aria-label="Open quick menu" aria-expanded={cornerMenuOpen} onClick={()=>setCornerMenuOpen(v=>!v)}>
+            <span></span><span></span><span></span>
+          </button>
+          {cornerMenuOpen&&<div className="cornerMenu">
+            <div className="menuHeading"><span>WORKSPACE</span><b>Quick menu</b><small>Shortcuts & account</small></div>
+            <button type="button" className="menuItem" onClick={()=>{setTab("Settings");setCornerMenuOpen(false);}}>
+              <span className="menuIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 0 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 0 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 0 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg></span>
+              <span><b>Settings</b><small>Manage your account</small></span><span className="menuArrow">↗</span>
+            </button>
+            <button type="button" className="menuItem" onClick={()=>{setTab("Customer Support");setCornerMenuOpen(false);}}>
+              <span className="menuIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><path d="M4 13h3v6H6a2 2 0 0 1-2-2v-4Zm16 0h-3v6h1a2 2 0 0 0 2-2v-4ZM17 19a5 5 0 0 1-5 2"/></svg></span>
+              <span><b>Customer support</b><small>We’re here to help</small></span><span className="menuArrow">↗</span>
+            </button>
+            <a className="menuItem" href="https://t.me/redlofer" target="_blank" rel="noopener noreferrer" onClick={()=>setCornerMenuOpen(false)}>
+              <span className="menuIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.2 18-3.8-7-7-3.8L21 3Z"/><path d="M10 14 21 3"/></svg></span>
+              <span><b>Telegram support</b><small>Chat with our team</small></span><span className="menuArrow">↗</span>
+            </a>
+            <a className="menuItem" href="https://t.me/WaqasInsights" target="_blank" rel="noopener noreferrer" onClick={()=>setCornerMenuOpen(false)}>
+              <span className="menuIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 3V5Z"/><path d="M8 9h8M8 12h5"/></svg></span>
+              <span><b>Telegram channel</b><small>Updates & announcements</small></span><span className="menuArrow">↗</span>
+            </a>
+            <div className="menuDivider"></div>
+            <button type="button" className="menuItem menuSignOut" onClick={()=>{setCornerMenuOpen(false);void signOut();}}>
+              <span className="menuIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></span>
+              <span><b>Sign out</b><small>End this session</small></span>
+            </button>
+          </div>}
+        </div>
+      </div>
       <div className="navlabel">WORKSPACE</div>
       <nav>{nav.map(n=><button key={n} className={tab===n?"nav active":"nav"} onClick={()=>{setTab(n);setNotice("");}}>{n}</button>)}</nav>
       <a className="telegramSupport" href="https://t.me/redlofer" target="_blank" rel="noopener noreferrer">✈ Telegram Support</a>
