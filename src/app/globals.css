@@ -118,28 +118,32 @@ footer:after{content:"  •  Merry Christmas 🎄";color:#9bcab8;letter-spacing:
 .sidebarTop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.sidebarTop .brand{min-width:0;flex:1}.sidebarTop .cornerMenuWrap{flex:0 0 auto;margin:0 2px 0 0}.sidebarTop .cornerMenu{left:auto;right:0;top:44px}.sidebarTop .cornerMenuButton{width:36px;height:36px}
 @media(max-width:700px){.sidebarTop{align-items:center}.sidebarTop .brand{margin:0 5px 10px}.sidebarTop .brand small{margin:4px 0 12px}.sidebarTop .cornerMenuWrap{margin:0 5px 10px}.sidebarTop .cornerMenu{top:42px;right:0}}
 
-/* Refined professional sidebar quick menu */
-.sidebarTop{position:relative;align-items:center;gap:10px;padding:0 4px 18px;margin-bottom:16px;border-bottom:1px solid rgba(115,158,198,.16)}
-.sidebarTop .brand{margin:0;flex:1;min-width:0}
-.sidebarTop .brand b{font-size:21px;letter-spacing:1.25px;white-space:nowrap}
-.sidebarTop .brand small{margin:5px 0 0;font-size:8px;letter-spacing:1.55px}
-.sidebarTop .cornerMenuWrap{position:relative;z-index:30;margin:0}
-.sidebarTop .cornerMenuButton{width:38px;height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid rgba(127,177,218,.28);border-radius:11px;background:linear-gradient(145deg,#172c43,#0d1a2b);box-shadow:0 5px 15px rgba(0,0,0,.2);transition:all .2s ease}
-.sidebarTop .cornerMenuButton span{width:3px;height:3px;border-radius:50%;background:#d9efff;display:block}
-.sidebarTop .cornerMenuButton:hover,.sidebarTop .cornerMenuButton.isOpen{border-color:#65c8ff;background:#173b58;box-shadow:0 0 0 3px rgba(86,189,255,.09)}
-.sidebarTop .cornerMenu{position:absolute;top:48px;right:0;left:auto;width:264px;padding:9px;background:rgba(10,22,37,.98);border:1px solid rgba(105,163,207,.34);border-radius:15px;box-shadow:0 22px 55px rgba(0,0,0,.58);backdrop-filter:blur(18px);display:grid;gap:3px;animation:menuReveal .16s ease-out;transform-origin:top right}
-.menuHeading{padding:9px 10px 11px;border-bottom:1px solid rgba(115,158,198,.16);margin-bottom:4px;display:grid;gap:4px}
-.menuHeading small{font-size:8px;letter-spacing:1.7px;font-weight:850;color:#69c8ff}
-.menuHeading b{font-size:13px;color:#f0f7ff;letter-spacing:.1px}
-.sidebarTop .cornerMenu .menuItem{width:100%;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;text-decoration:none;color:#d9e9f8;background:transparent;border:0;border-radius:10px;padding:9px 8px;transition:background .16s ease}
-.sidebarTop .cornerMenu .menuItem:hover{background:linear-gradient(100deg,rgba(46,127,184,.22),rgba(33,62,91,.34))}
-.menuIcon{width:31px;height:31px;flex:0 0 31px;border-radius:9px;display:grid;place-items:center;color:#8cdbff;background:rgba(55,142,195,.14);border:1px solid rgba(89,177,224,.2);font-size:14px}
-.menuItem>span:nth-child(2){min-width:0;flex:1;display:grid;gap:3px}
-.menuItem b{font-size:11px;font-weight:750;color:#edf6ff}
-.menuItem small{font-size:9px;font-weight:450;color:#8ea7c1}
-.menuArrow{color:#6f91ad;font-size:17px;padding-right:3px}
-.menuDivider{height:1px;background:rgba(115,158,198,.17);margin:5px 4px}
-.sidebarTop .cornerMenu .menuSignOut{color:#ffb9c2}
-.sidebarTop .cornerMenu .menuSignOut .menuIcon{color:#ffb9c2;background:rgba(197,76,93,.12);border-color:rgba(197,76,93,.2)}
-@keyframes menuReveal{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(max-width:700px){.sidebarTop{padding:0 3px 12px;margin-bottom:9px}.sidebarTop .brand b{font-size:19px}.sidebarTop .cornerMenu{top:46px;right:0;width:min(264px,calc(100vw - 30px))}}
+/* Premium sidebar quick menu */
+.sidebarTop{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 18px;margin-bottom:17px;border-bottom:1px solid rgba(132,169,205,.14)}
+.sidebarTop .brand{flex:1;min-width:0;margin:0;text-align:left}
+.sidebarTop .brand b{font-size:21px;letter-spacing:1.15px;white-space:nowrap}
+.sidebarTop .brand small{margin:5px 0 0;font-size:8px;letter-spacing:1.45px}
+.sidebarTop .cornerMenuWrap{position:relative;z-index:40;flex:0 0 auto;margin:0}
+.sidebarTop .cornerMenuButton{width:39px;height:39px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;border:1px solid rgba(132,180,218,.22);border-radius:12px;background:rgba(18,35,55,.78);box-shadow:0 5px 16px rgba(0,0,0,.16);transition:background .18s,border-color .18s,box-shadow .18s}
+.sidebarTop .cornerMenuButton span{width:3px;height:3px;border-radius:50%;background:#c8eaff;display:block}
+.sidebarTop .cornerMenuButton:hover,.sidebarTop .cornerMenuButton.isOpen{background:#173b58;border-color:rgba(102,199,255,.72);box-shadow:0 0 0 3px rgba(86,189,255,.08)}
+.sidebarTop .cornerMenu{position:absolute;top:49px;right:0;left:auto;width:278px;padding:10px;background:rgba(9,19,33,.985);border:1px solid rgba(120,169,207,.24);border-radius:16px;box-shadow:0 24px 65px rgba(0,0,0,.62),0 2px 10px rgba(0,0,0,.22);backdrop-filter:blur(22px);display:grid;gap:3px;animation:premiumMenuIn .18s ease-out;transform-origin:top right}
+.menuHeading{display:grid;gap:4px;padding:9px 10px 13px;margin-bottom:5px;border-bottom:1px solid rgba(132,169,205,.13)}
+.menuHeading span{font-size:8px;font-weight:850;letter-spacing:1.7px;color:#70caff}
+.menuHeading b{font-size:15px;letter-spacing:-.2px;color:#f3f8ff}
+.menuHeading small{font-size:10px;color:#8298b1}
+.sidebarTop .cornerMenu .menuItem{width:100%;min-width:0;display:flex;align-items:center;gap:11px;padding:10px 9px;border:1px solid transparent;border-radius:11px;text-align:left;text-decoration:none;color:#dce9f6;background:transparent;transition:background .16s,border-color .16s}
+.sidebarTop .cornerMenu .menuItem:hover{background:linear-gradient(100deg,rgba(39,111,160,.2),rgba(28,54,79,.28));border-color:rgba(106,168,207,.13)}
+.menuIcon{width:35px;height:35px;flex:0 0 35px;display:grid;place-items:center;border:1px solid rgba(91,166,211,.17);border-radius:10px;background:rgba(57,132,178,.1);color:#8dd8ff}
+.menuIcon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.menuItem>span:nth-child(2){display:grid;gap:3px;flex:1;min-width:0}
+.menuItem b{font-size:11px;font-weight:750;color:#edf5ff}
+.menuItem small{font-size:9px;font-weight:450;color:#8fa5bb}
+.menuArrow{padding-right:2px;color:#6e8aa5;font-size:14px}
+.menuDivider{height:1px;margin:5px 5px;background:rgba(132,169,205,.14)}
+.sidebarTop .cornerMenu .menuSignOut{margin-top:1px}
+.sidebarTop .cornerMenu .menuSignOut .menuIcon{color:#ffabb5;background:rgba(195,75,91,.09);border-color:rgba(195,75,91,.16)}
+.sidebarTop .cornerMenu .menuSignOut:hover{background:rgba(169,56,73,.11);border-color:rgba(204,95,110,.14)}
+@keyframes premiumMenuIn{from{opacity:0;transform:translateY(-7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:700px){.sidebarTop{padding:0 3px 12px;margin-bottom:9px}.sidebarTop .brand{margin:0 5px}.sidebarTop .brand b{font-size:19px}.sidebarTop .brand small{margin:4px 0 0}.sidebarTop .cornerMenu{top:47px;right:0;width:min(278px,calc(100vw - 26px))}}
+@media(prefers-reduced-motion:reduce){.sidebarTop .cornerMenu{animation:none}}
