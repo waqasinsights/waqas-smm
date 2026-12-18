@@ -180,3 +180,12 @@ footer:after{content:"  •  Merry Christmas 🎄";color:#9bcab8;letter-spacing:
 .sidebarTop{position:relative;z-index:10000}
 .sidebarTop .cornerMenuWrap{position:relative;z-index:10001}
 .sidebarTop .cornerMenu{z-index:10002}
+
+
+/* Ensure the sidebar stacking layer stays above the dashboard hero and campaign content */
+.sidebar{position:sticky;z-index:1000}
+.content{position:relative;z-index:1}
+@media(max-width:700px){
+  .sidebar{position:relative;z-index:1000}
+  .sidebarTop .cornerMenu{position:fixed;z-index:10010}
+}
