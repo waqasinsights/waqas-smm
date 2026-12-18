@@ -53,7 +53,8 @@ export default function Home() {
       supabase.from("worker_assignments").select("*").order("reserved_at", { ascending: false }),
       supabase.from("worker_submissions").select("*").order("created_at", { ascending: false }),
       supabase.from("worker_earnings").select("*").order("created_at", { ascending: false }),
-      supabase.from("worker_payout_requests").select("*").order("created_at", { ascending: false })
+      supabase.from("worker_payout_requests").select("*").order("created_at", { ascending: false }),
+      isAdmin ? supabase.from("worker_profiles").select("user_id,display_name,phone,created_at").order("created_at", { ascending: false }) : Promise.resolve({ data: [], error: null })
     ]);
     if (taskRes.error) setNotice(taskRes.error.message);
     else setTasks(taskRes.data || []);
