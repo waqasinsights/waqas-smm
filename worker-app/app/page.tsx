@@ -30,7 +30,8 @@ export default function Home() {
   const [authMode, setAuthMode] = useState<"login" | "signup" | "reset">("login");
   const [authEmail, setAuthEmail] = useState("");
   const [authPassword, setAuthPassword] = useState("");
-  const [authName, setAuthName] = useState("");\n  const [newPassword, setNewPassword] = useState("");
+  const [authName, setAuthName] = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [filter, setFilter] = useState("All");
   const [selected, setSelected] = useState<Task | null>(null);
   const [delivery, setDelivery] = useState("");
