@@ -8,7 +8,8 @@ type Task = { id: string; title: string; category: string; description: string; 
 type Assignment = { id: string; task_id: string; worker_id: string; status: string; reserved_at: string; task?: Task };
 type Submission = { id: string; assignment_id: string; worker_id: string; delivery_url: string; note: string; status: string; admin_note: string; created_at: string; assignment?: { task_id: string; task?: Task } };
 type Earning = { id: string; amount: number; entry_type: string; description: string; created_at: string };
-type Payout = { id: string; worker_id: string; amount: number; method: string; account_details: string; status: string; created_at: string };\ntype WorkerProfile = { user_id: string; display_name: string; phone: string; created_at: string };
+type Payout = { id: string; worker_id: string; amount: number; method: string; account_details: string; status: string; created_at: string };
+type WorkerProfile = { user_id: string; display_name: string; phone: string; created_at: string };
 const nav = ["Overview", "Available tasks", "My submissions", "Earnings", "Profile"];
 const money = (n: number) => "$" + Number(n || 0).toFixed(2);
 
@@ -23,7 +24,8 @@ export default function Home() {
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [earnings, setEarnings] = useState<Earning[]>([]);
-  const [payouts, setPayouts] = useState<Payout[]>([]);\n  const [workers, setWorkers] = useState<WorkerProfile[]>([]);
+  const [payouts, setPayouts] = useState<Payout[]>([]);
+  const [workers, setWorkers] = useState<WorkerProfile[]>([]);
   const [profile, setProfile] = useState({ display_name: "", phone: "" });
   const [authMode, setAuthMode] = useState<"login" | "signup" | "reset">("login");
   const [authEmail, setAuthEmail] = useState("");
@@ -92,7 +94,8 @@ export default function Home() {
   const pendingSubmissions = submissions.filter(s => s.status === "pending");
   const approvedTotal = earnings.filter(e => e.entry_type !== "withdrawal").reduce((sum, e) => sum + Number(e.amount), 0);
   const withdrawnTotal = earnings.filter(e => e.entry_type === "withdrawal").reduce((sum, e) => sum + Number(e.amount), 0);
-  const pendingPayoutTotal = payouts.filter(p => p.status === "pending" || p.status === "approved").reduce((sum, p) => sum + Number(p.amount), 0);\n  const balance = approvedTotal - withdrawnTotal - pendingPayoutTotal;
+  const pendingPayoutTotal = payouts.filter(p => p.status === "pending" || p.status === "approved").reduce((sum, p) => sum + Number(p.amount), 0);
+  const balance = approvedTotal - withdrawnTotal - pendingPayoutTotal;
 
   async function authSubmit(e: FormEvent) {
     e.preventDefault();
