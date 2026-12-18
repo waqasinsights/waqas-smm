@@ -243,8 +243,19 @@ export default function Home() {
 
   return <main className="app">
     <div className="mobileTopbar">
-      <div className="brand"><b>WAQAS <i>SMM</i></b><small>MARKETING WORKSPACE</small></div>
       <button type="button" className={mobileNavOpen?"mobileHamburger isOpen":"mobileHamburger"} aria-label={mobileNavOpen?"Close navigation":"Open navigation"} aria-expanded={mobileNavOpen} onClick={()=>setMobileNavOpen(v=>!v)}><span></span><span></span><span></span></button>
+      <div className="mobileBrandLockup">
+        <span className="wmCrest" aria-label="Waqas SMM crowned WM logo">
+          <svg viewBox="0 0 100 100" role="img" aria-hidden="true">
+            <defs><linearGradient id="wmGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff2b0"/><stop offset=".38" stopColor="#e6b94f"/><stop offset=".72" stopColor="#a96b18"/><stop offset="1" stopColor="#ffe99a"/></linearGradient></defs>
+            <path d="M15 31 25 42 35 22 49 40 64 19 74 41 86 29 80 57 21 57Z" fill="url(#wmGold)" stroke="#fff0ae" strokeWidth="2.5" strokeLinejoin="round"/>
+            <circle cx="15" cy="29" r="4" fill="#ffe8a0"/><circle cx="35" cy="19" r="4" fill="#ffe8a0"/><circle cx="64" cy="16" r="4" fill="#ffe8a0"/><circle cx="86" cy="27" r="4" fill="#ffe8a0"/>
+            <path d="M17 64 Q50 76 83 64" fill="none" stroke="url(#wmGold)" strokeWidth="4" strokeLinecap="round"/>
+            <text x="50" y="75" textAnchor="middle" fontSize="32" fontWeight="900" letterSpacing="-4" fill="url(#wmGold)" stroke="#6d4717" strokeWidth=".8" paintOrder="stroke">WM</text>
+          </svg>
+        </span>
+        <span className="mobileBrandWords"><b>WAQAS <i>SMM</i></b><small>SOCIAL MEDIA MARKETING</small></span>
+      </div>
     </div>
     {mobileNavOpen&&<button type="button" className="mobileNavBackdrop" aria-label="Close navigation" onClick={()=>setMobileNavOpen(false)} />}
     <aside className={mobileNavOpen?"sidebar mobileNavOpen":"sidebar"}>
