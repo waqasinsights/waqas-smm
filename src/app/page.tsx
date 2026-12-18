@@ -29,6 +29,7 @@ export default function Home() {
   const [busy,setBusy] = useState(false);
   const [tab,setTab] = useState("Dashboard");
   const [cornerMenuOpen,setCornerMenuOpen] = useState(false);
+  const [mobileNavOpen,setMobileNavOpen] = useState(false);
   const [services,setServices] = useState<Service[]>([]);
   const [orders,setOrders] = useState<Order[]>([]);
   const [lastOrderSync,setLastOrderSync] = useState<Date|null>(null);
@@ -241,7 +242,12 @@ export default function Home() {
   }
 
   return <main className="app">
-    <aside className="sidebar">
+    <div className="mobileTopbar">
+      <div className="brand"><b>WAQAS <i>SMM</i></b><small>MARKETING WORKSPACE</small></div>
+      <button type="button" className={mobileNavOpen?"mobileHamburger isOpen":"mobileHamburger"} aria-label={mobileNavOpen?"Close navigation":"Open navigation"} aria-expanded={mobileNavOpen} onClick={()=>setMobileNavOpen(v=>!v)}><span></span><span></span><span></span></button>
+    </div>
+    {mobileNavOpen&&<button type="button" className="mobileNavBackdrop" aria-label="Close navigation" onClick={()=>setMobileNavOpen(false)} />}
+    <aside className={mobileNavOpen?"sidebar mobileNavOpen":"sidebar"}>
       <div className="sidebarTop">
         <div className="brand"><b>WAQAS <i>SMM</i></b><small>MARKETING WORKSPACE</small></div>
         <div className="cornerMenuWrap">
@@ -275,7 +281,7 @@ export default function Home() {
         </div>
       </div>
       <div className="navlabel">WORKSPACE</div>
-      <nav>{nav.map(n=><button key={n} className={tab===n?"nav active":"nav"} onClick={()=>{setTab(n);setNotice("");}}>{n}</button>)}</nav>
+      <nav>{nav.map(n=><button key={n} className={tab===n?"nav active":"nav"} onClick={()=>{setTab(n);setNotice("");setMobileNavOpen(false);}}>{n}</button>)}</nav>
       <a className="telegramSupport" href="https://t.me/redlofer" target="_blank" rel="noopener noreferrer">✈ Telegram Support</a>
       <a className="telegramSupport telegramChannel" href="https://t.me/WaqasInsights" target="_blank" rel="noopener noreferrer">✈ Waqas Insights Telegram Channel</a>
       <div className="account"><b>{session.user.email}</b><button onClick={signOut}>Sign out</button></div>
