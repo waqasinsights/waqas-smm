@@ -13,8 +13,8 @@ Separate Next.js worker portal for genuine creative and digital-marketing work.
 - Supabase email/password registration, login, logout and password-reset email.
 - Worker profiles and phone/WhatsApp details.
 - Published task list, task reservation and delivery submission.
-- Admin task publishing and worker directory.
-- Admin submission review with an atomic reward-credit operation.
+- Admin task publishing, pause/resume controls, and worker directory.
+- Admin submission review with an atomic reward-credit operation; rejected work can be corrected and resubmitted.
 - Worker earnings ledger and payout requests.
 - Admin payout rejection or paid marking; paid withdrawals are recorded atomically.
 - Row Level Security on every worker table. Admin authorization uses the trusted `app_metadata.worker_role` claim, never editable user metadata.
