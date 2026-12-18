@@ -564,3 +564,30 @@ footer:after{content:"  •  Built for smarter social growth";color:#7e9bb9;lett
  .sidebar .telegramChannel3d{display:flex!important;margin:12px 2px 0!important;padding:11px 12px!important}
  .telegram3dIcon{width:44px;height:44px;flex-basis:44px}
 }
+
+
+/* Fixed right-edge Telegram customer support launcher */
+.floatingTelegramSupport{
+  position:fixed;right:18px;top:50%;transform:translateY(-50%);
+  z-index:11000;display:flex;align-items:center;gap:10px;
+  text-decoration:none!important;color:#f4fbff!important;
+  padding:8px 13px 8px 8px;border-radius:999px;
+  background:linear-gradient(145deg,rgba(25,112,166,.97),rgba(7,67,117,.98));
+  border:1px solid rgba(172,232,255,.68);
+  box-shadow:inset 0 2px 4px rgba(255,255,255,.35),inset 0 -5px 9px rgba(0,34,85,.38),0 8px 22px rgba(0,0,0,.4),0 0 24px rgba(35,166,235,.25);
+  transition:transform .2s ease,filter .2s ease;
+}
+.floatingTelegramSupport:hover{transform:translateY(-50%) scale(1.045);filter:brightness(1.12)}
+.floatingTelegramSupport svg{
+  display:block;width:48px;height:48px;flex:0 0 48px;
+  filter:drop-shadow(0 3px 2px rgba(0,25,60,.45));
+}
+.floatingTelegramSupport svg circle{fill:url(#none);fill:#2fb9f0;stroke:rgba(255,255,255,.8);stroke-width:1}
+.floatingTelegramSupport svg path{fill:#fff;stroke:rgba(255,255,255,.5);stroke-width:.45;stroke-linejoin:round}
+.floatingTelegramSupport span{font-size:11px;font-weight:800;letter-spacing:.25px;white-space:nowrap}
+@media(max-width:700px){
+ .floatingTelegramSupport{right:12px;top:auto;bottom:88px;transform:none;padding:7px;border-radius:50%;width:58px;height:58px;justify-content:center;box-shadow:inset 0 2px 4px rgba(255,255,255,.38),inset 0 -5px 9px rgba(0,34,85,.38),0 8px 22px rgba(0,0,0,.45),0 0 22px rgba(35,166,235,.3)}
+ .floatingTelegramSupport:hover{transform:scale(1.05)}
+ .floatingTelegramSupport svg{width:43px;height:43px;flex-basis:43px}
+ .floatingTelegramSupport span{display:none}
+}
