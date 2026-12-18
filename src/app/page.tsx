@@ -366,6 +366,10 @@ export default function Home() {
         </div>
         <div className="panel"><h2>Customer wallets</h2><Table headers={["Customer","Email","Balance"]} rows={wallets.map(w=>[userName(w.user_id),profiles.find(p=>p.id===w.user_id)?.email||"—",money(w.balance)])}/></div>
       </>}
+      <a className="floatingTelegramSupport" href="https://t.me/WaqasInsights" target="_blank" rel="noopener noreferrer" aria-label="Customer Support on Telegram" title="Customer Support">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23"/><path d="m10 23 26-10-6.5 25-7.2-9-5.7 4.6 1-8.1L34 17 15.5 28.2Z"/></svg>
+        <span>Customer Support</span>
+      </a>
       <footer>© {new Date().getFullYear()} Waqas SMM · Built for smarter social growth.</footer>
     </section>
   </main>;
