@@ -173,3 +173,10 @@ footer:after{content:"  •  Merry Christmas 🎄";color:#9bcab8;letter-spacing:
 @media(max-width:700px){
   .sidebarTop .cornerMenu{position:fixed;top:76px;right:12px;left:auto;width:min(300px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 92px);overflow-y:auto;overscroll-behavior:contain;z-index:9999}
 }
+
+
+/* Keep the quick menu above campaign panels and make the three-dot toggle reliable */
+.app{z-index:20}
+.sidebarTop{position:relative;z-index:10000}
+.sidebarTop .cornerMenuWrap{position:relative;z-index:10001}
+.sidebarTop .cornerMenu{z-index:10002}
