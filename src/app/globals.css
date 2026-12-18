@@ -271,3 +271,37 @@ footer:after{content:"  •  Merry Christmas 🎄";color:#9bcab8;letter-spacing:
  .orderCardFooter{align-items:flex-start}
  .orderCardFooter span{max-width:68%}
 }
+
+
+/* Premium 3D glass + glossy social platform icons */
+body{background:radial-gradient(ellipse at 50% -15%,rgba(65,159,224,.2),transparent 45%),radial-gradient(ellipse at 100% 85%,rgba(47,113,180,.12),transparent 35%),linear-gradient(145deg,#050a13,#091525 55%,#07101e)}
+.app{background:transparent}
+.content{isolation:isolate}
+.content>header h1,.content>h2,.hero h2,.panel h2,.panel h3{ text-shadow:0 2px 0 rgba(0,0,0,.28),0 8px 22px rgba(75,169,231,.12)}
+.hero{border:1px solid rgba(156,219,255,.46);background:radial-gradient(ellipse at 82% 8%,rgba(172,229,255,.28),transparent 32%),linear-gradient(125deg,rgba(16,57,91,.96),rgba(16,36,62,.96) 55%,rgba(18,51,69,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 22px 55px rgba(0,0,0,.36),0 0 32px rgba(63,163,224,.12);backdrop-filter:blur(18px)}
+.hero h2{letter-spacing:-1.7px;text-shadow:0 2px 0 #071a2a,0 5px 0 rgba(5,20,34,.6),0 12px 28px rgba(77,183,242,.28)}
+.panel{background:linear-gradient(145deg,rgba(26,48,73,.88),rgba(8,21,38,.94));border:1px solid rgba(151,204,240,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 14px 35px rgba(0,0,0,.2);backdrop-filter:blur(16px)}
+.stats .panel,.orderTrackCard,.orderTrackingIntro{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 16px 38px rgba(0,0,0,.24)}
+.primary{box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 7px 0 rgba(18,92,137,.65),0 13px 25px rgba(42,158,224,.25);transform:translateY(0);transition:transform .16s,box-shadow .16s}
+.primary:active{transform:translateY(4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 rgba(18,92,137,.65),0 7px 15px rgba(42,158,224,.2)}
+.platformHeading{margin:28px 0 13px;text-shadow:0 2px 0 #071321,0 7px 18px rgba(81,174,231,.22)}
+.platformCards{perspective:900px}
+.platformCards .platform{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;min-height:166px;padding:19px 18px;border-radius:18px;text-align:left;background:linear-gradient(145deg,rgba(30,56,83,.92),rgba(8,19,35,.98));border:1px solid rgba(158,213,247,.27);box-shadow:inset 0 1px 0 rgba(255,255,255,.17),inset 0 -10px 25px rgba(0,0,0,.15),0 13px 0 rgba(3,10,19,.58),0 20px 30px rgba(0,0,0,.3);transform:translateY(0);transition:transform .2s,box-shadow .2s,border-color .2s}
+.platformCards .platform:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(125deg,rgba(255,255,255,.13),transparent 38%,rgba(76,170,225,.08));pointer-events:none}
+.platformCards .platform:after{content:"";position:absolute;width:125px;height:125px;right:-52px;top:-62px;border-radius:50%;background:rgba(113,199,247,.12);filter:blur(2px);z-index:-1}
+.platformCards .platform:hover{transform:translateY(-5px) rotateX(2deg);border-color:rgba(133,214,255,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 0 rgba(3,10,19,.58),0 26px 42px rgba(0,0,0,.36),0 0 25px rgba(70,171,232,.15)}
+.platformIcon3d{width:62px;height:62px;display:grid;place-items:center;border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 2px 2px rgba(255,255,255,.42),inset 0 -5px 12px rgba(0,0,0,.24),0 7px 0 rgba(0,0,0,.28),0 13px 24px rgba(0,0,0,.28);transform:rotate(-5deg);position:relative}
+.platformIcon3d:after{content:"";position:absolute;inset:4px;border-radius:15px;border-top:1px solid rgba(255,255,255,.38);pointer-events:none}
+.platformIcon3d svg{width:39px;height:39px;fill:#f8fcff;filter:drop-shadow(0 3px 2px rgba(0,0,0,.48)) drop-shadow(0 0 8px rgba(190,232,255,.25))}
+.platformIcon3d svg rect,.platformIcon3d svg circle{fill:none;stroke:#fff;stroke-width:3.3}
+.platformIcon3d svg .iconCut{fill:#13263b;stroke:none}
+.platformName{font-size:16px;font-weight:850;letter-spacing:.1px;color:#f5faff;text-shadow:0 2px 0 rgba(0,0,0,.5),0 5px 13px rgba(104,190,238,.22)}
+.platformCards .platform small{display:flex;align-items:center;gap:6px;margin:0;color:#9dc9e8;font-size:10px;letter-spacing:.3px}
+.platformCards .platform small b{font-size:14px;color:#d7f1ff}
+.platform-youtube .platformIcon3d{background:linear-gradient(145deg,#ff7777,#bd1329 68%,#5e0a1b)}
+.platform-tiktok .platformIcon3d{background:linear-gradient(145deg,#4ce9e1,#222b42 48%,#ee397f)}
+.platform-instagram .platformIcon3d{background:linear-gradient(145deg,#ffbd65,#d83c82 52%,#6938bb)}
+.platform-facebook .platformIcon3d{background:linear-gradient(145deg,#72baff,#1763c7 65%,#0c3479)}
+.platform-telegram .platformIcon3d{background:linear-gradient(145deg,#82e3ff,#168acb 62%,#075080)}
+@media(max-width:700px){.platformCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.platformCards .platform{min-height:148px;padding:15px 13px}.platformIcon3d{width:56px;height:56px}.platformIcon3d svg{width:35px;height:35px}}
+@media(prefers-reduced-motion:reduce){.platformCards .platform,.primary{transition:none}}
