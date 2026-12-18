@@ -120,9 +120,10 @@ export default function Home() {
 
   useEffect(() => {
     if(!supabase || !session) return;
+    const client = supabase;
     let active = true;
     const loadOrders = async () => {
-      const {data,error} = await supabase.from("orders").select("*").order("created_at",{ascending:false}).limit(isAdmin?100:30);
+      const {data,error} = await client.from("orders").select("*").order("created_at",{ascending:false}).limit(isAdmin?100:30);
       if(active && !error) { setOrders((data||[]) as Order[]); setLastOrderSync(new Date()); }
     };
     void loadOrders();
