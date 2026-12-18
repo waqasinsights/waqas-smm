@@ -5,7 +5,7 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 
 type Service = { id:string; platform:string; service_name:string; description:string|null; price_per_1000:number; active:boolean };
-type Order = { id:string; user_id:string; post_link:string; quantity:number; status:string; total_cost:number };
+type Order = { id:string; user_id:string; service_id:string; post_link:string; quantity:number; status:string; total_cost:number; created_at:string };
 type Payment = { id:string; user_id:string; payment_method:string; amount:number; reference_number:string|null; status:string };
 type Tx = { id:string; transaction_type:string; amount:number; status:string; created_at:string };
 type Profile = { id:string; email:string|null; full_name:string|null };
@@ -31,6 +31,7 @@ export default function Home() {
   const [cornerMenuOpen,setCornerMenuOpen] = useState(false);
   const [services,setServices] = useState<Service[]>([]);
   const [orders,setOrders] = useState<Order[]>([]);
+  const [lastOrderSync,setLastOrderSync] = useState<Date|null>(null);
   const [payments,setPayments] = useState<Payment[]>([]);
   const [transactions,setTransactions] = useState<Tx[]>([]);
   const [profiles,setProfiles] = useState<Profile[]>([]);
@@ -116,6 +117,18 @@ export default function Home() {
     if(url.searchParams.get("reset")==="1") { setMode("reset"); setNotice("Enter and confirm your new password."); }
     return () => { alive=false; subscription.unsubscribe(); };
   },[refresh]);
+
+  useEffect(() => {
+    if(!supabase || !session) return;
+    let active = true;
+    const loadOrders = async () => {
+      const {data,error} = await supabase.from("orders").select("*").order("created_at",{ascending:false}).limit(isAdmin?100:30);
+      if(active && !error) { setOrders((data||[]) as Order[]); setLastOrderSync(new Date()); }
+    };
+    void loadOrders();
+    const timer = window.setInterval(() => void loadOrders(),30000);
+    return () => { active=false; window.clearInterval(timer); };
+  },[session?.user.id,isAdmin]);
 
   async function submitAuth(e:FormEvent) {
     e.preventDefault(); if(!supabase) return;
@@ -276,7 +289,52 @@ export default function Home() {
       </>}
       {tab==="Services"&&<><h2>Available services</h2><div className="cards">{services.filter(s=>s.active||isAdmin).map(s=><div className="panel" key={s.id}><small>{s.platform}{s.active?"":" · PAUSED"}</small><h3>{s.service_name}</h3><p>{s.description}</p><h3>{usd(s.price_per_1000)} / 1,000</h3>{isAdmin?<button className="secondary" disabled={busy} onClick={async()=>{if(!supabase)return;setBusy(true);const {error}=await supabase.from("services").update({active:!s.active}).eq("id",s.id);setNotice(error?.message||"Service updated.");if(!error)await refresh(session);setBusy(false);}}>{s.active?"Pause":"Activate"}</button>:<button className="primary" onClick={()=>{setServiceId(s.id);setTab("New Campaign");}}>Order service</button>}</div>)}</div>{!services.length&&<p className="panel">No services added yet.</p>}</>}
       {tab==="New Campaign"&&<form className="panel form" onSubmit={createOrder}><h2>Create campaign</h2><label>Service<select value={serviceId} onChange={e=>setServiceId(e.target.value)}>{services.filter(s=>s.active).map(s=><option key={s.id} value={s.id}>{s.platform} — {s.service_name}</option>)}</select></label><p className="hint">Rate: {usd(chosen?.price_per_1000||0)} per 1,000 · Estimated total: {usd((chosen?.price_per_1000||0)*Number(quantity||0)/1000)}</p><label>Post / profile URL<input type="url" required value={postLink} onChange={e=>setPostLink(e.target.value)} placeholder="https://…"/></label><label>Quantity<input type="number" min="1" max="1000000" required value={quantity} onChange={e=>setQuantity(e.target.value)}/></label><button className="primary" disabled={busy||!services.some(s=>s.active)}>Submit order request</button><small>Admin approval is required before your wallet is charged.</small></form>}
-      {tab==="My Orders"&&<div className="panel"><h2>My orders</h2><div className="form"><label>Search orders<input value={orderSearch} onChange={e=>setOrderSearch(e.target.value)} placeholder="Search by link or order ID"/></label><label>Filter by status<select value={orderStatusFilter} onChange={e=>setOrderStatusFilter(e.target.value)}>{["All","pending","processing","completed","rejected","cancelled","partial","failed"].map(x=><option key={x} value={x}>{x==="All"?"All statuses":x.charAt(0).toUpperCase()+x.slice(1)}</option>)}</select></label></div><Table headers={["Order ID","Link","Quantity","Total","Status"]} rows={orders.filter(o=>(orderStatusFilter==="All"||o.status.toLowerCase()===orderStatusFilter)&&(o.post_link.toLowerCase().includes(orderSearch.toLowerCase())||o.id.toLowerCase().includes(orderSearch.toLowerCase()))).map(o=>[o.id.slice(0,8),o.post_link,String(o.quantity),money(o.total_cost),o.status])}/></div>}
+      {tab==="My Orders"&&<div className="orderTrackingPage">
+        <div className="orderTrackingIntro panel">
+          <div><small className="eyebrow">ORDER CENTER</small><h2>Track every campaign</h2><p>Follow order status, review campaign details and check the latest updates in one place.</p></div>
+          <div className="trackingRefresh"><span className="syncDot"></span><small>{lastOrderSync?"Auto-refresh · every 30 sec":"Connecting…"}</small><button type="button" className="secondary" disabled={busy} onClick={()=>{if(session)void refresh(session);}}>↻ Refresh</button></div>
+        </div>
+        <div className="orderOverview">
+          <div className="panel"><small>TOTAL ORDERS</small><strong>{orders.length}</strong><span>All campaigns</span></div>
+          <div className="panel"><small>IN PROGRESS</small><strong>{orders.filter(o=>["processing","pending"].includes(o.status.toLowerCase())).length}</strong><span>Awaiting or running</span></div>
+          <div className="panel"><small>COMPLETED</small><strong>{orders.filter(o=>o.status.toLowerCase()==="completed").length}</strong><span>Successfully finished</span></div>
+        </div>
+        <div className="panel orderFilters">
+          <label>Search orders<input value={orderSearch} onChange={e=>setOrderSearch(e.target.value)} placeholder="Search by order ID or campaign link"/></label>
+          <label>Status<select value={orderStatusFilter} onChange={e=>setOrderStatusFilter(e.target.value)}>{["All","pending","processing","completed","rejected","cancelled","partial","failed"].map(x=><option key={x} value={x}>{x==="All"?"All statuses":x.charAt(0).toUpperCase()+x.slice(1)}</option>)}</select></label>
+        </div>
+        <div className="orderCardList">
+          {orders.filter(o=>(orderStatusFilter==="All"||o.status.toLowerCase()===orderStatusFilter)&&(o.post_link.toLowerCase().includes(orderSearch.toLowerCase())||o.id.toLowerCase().includes(orderSearch.toLowerCase()))).map(o=>{
+            const status=o.status.toLowerCase();
+            const stage=status==="completed"?2:status==="processing"?1:status==="pending"?0:-1;
+            const progress=stage===2?100:stage===1?62:stage===0?24:100;
+            const service=services.find(item=>item.id===o.service_id);
+            const date=new Date(o.created_at);
+            const terminal=status==="rejected"||status==="cancelled"||status==="failed"||status==="partial";
+            return <article className="panel orderTrackCard" key={o.id}>
+              <div className="orderCardTop">
+                <div><small className="orderKicker">ORDER #{o.id.slice(0,8).toUpperCase()}</small><h3>{service?service.platform+" · "+service.service_name:"Social media campaign"}</h3><span className="orderDate">{date.toLocaleDateString()} · {date.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</span></div>
+                <span className={"orderStatus status-"+status}>{status.replaceAll("_"," ")}</span>
+              </div>
+              <div className="orderProgressMeta"><b>{terminal?"Order update":stage===2?"Campaign completed":stage===1?"Campaign in progress":"Request received"}</b><span>{terminal?"Final status":progress+"% stage progress"}</span></div>
+              <div className={"orderProgressBar "+(terminal?"isTerminal":"")}><span style={{width:progress+"%"}}/></div>
+              <div className={"orderSteps "+(terminal?"terminalSteps":"")}>
+                {["Request received","Processing","Completed"].map((label,index)=><div className={index<=stage&&!terminal?"orderStep reached":"orderStep"} key={label}><i>{index<stage&&!terminal?"✓":index+1}</i><span>{label}</span></div>)}
+              </div>
+              {terminal&&<p className="orderTerminalNote">{status==="partial"?"This order was marked partially completed. Contact support if you need a review.":"This order is "+status+". Contact support if you need help."}</p>}
+              <div className="orderDetailsGrid">
+                <div><small>QUANTITY</small><b>{Number(o.quantity).toLocaleString()}</b></div>
+                <div><small>ORDER TOTAL</small><b>{money(o.total_cost)}</b></div>
+                <div className="orderTarget"><small>CAMPAIGN LINK</small><a href={o.post_link} target="_blank" rel="noopener noreferrer">{o.post_link}</a></div>
+              </div>
+              <div className="orderCardFooter"><span>Order reference: <code>{o.id}</code></span><button type="button" className="linkButton" onClick={()=>void navigator.clipboard.writeText(o.id).then(()=>setNotice("Order ID copied."))}>Copy order ID</button></div>
+            </article>;
+          })}
+          {!orders.length&&<div className="panel emptyOrders"><span>◷</span><h3>No orders yet</h3><p>Your campaigns will appear here as soon as you submit an order request.</p><button className="primary" onClick={()=>setTab("New Campaign")}>Create your first campaign</button></div>}
+          {orders.length>0&&!orders.some(o=>(orderStatusFilter==="All"||o.status.toLowerCase()===orderStatusFilter)&&(o.post_link.toLowerCase().includes(orderSearch.toLowerCase())||o.id.toLowerCase().includes(orderSearch.toLowerCase())))&&<p className="panel empty">No orders match these filters.</p>}
+        </div>
+        <p className="trackingFootnote">Status is synced automatically every 30 seconds. Progress shows the order workflow stage; live delivered counts become available when a fulfilment provider is connected.</p>
+      </div>}
       {tab==="Wallet"&&<><div className="hero"><small>YOUR CURRENT BALANCE</small><h2>{money(balance)}</h2><p>Funds are credited after payment verification.</p></div>{(paymentMethod==="JazzCash"||paymentMethod==="Easypaisa")&&<div className="panel"><small>PAYMENT ACCOUNT DETAILS</small><h2>Muhammad Waqas</h2><p><b>Account number:</b> 03481574114</p><p><b>Available methods:</b> JazzCash / Easypaisa</p><p className="hint">Send your payment to this account, then enter the transaction reference below and submit your request. Your wallet will be credited after admin verification.</p></div>}{paymentMethod==="Binance / USDT"&&<div className="panel"><small>BINANCE DEPOSIT DETAILS</small><h2>USDT · BEP20 (BSC)</h2><p><b>Network:</b> BNB Smart Chain (BEP20) — select BEP20 only</p><p><b>Wallet address:</b><br/><code>0x043a8c390744550bb2f2a3ab3b5af6b180c81206</code></p><div style={{display:"flex",justifyContent:"center",padding:"16px"}}><img src={"https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=0x043a8c390744550bb2f2a3ab3b5af6b180c81206"} alt="USDT BEP20 deposit QR code" width="240" height="240"/></div><p className="hint">Send USDT on the BEP20 network only. Sending through another network may result in permanent loss. After transfer, enter the transaction hash (TxID) below. Funds are credited after admin verification.</p></div>}{paymentMethod==="Bank Transfer"&&<div className="panel"><small>BANK DEPOSIT DETAILS</small><h2>Meezan Bank</h2><p><b>Account Name:</b> Muhammad Waqas</p><p><b>IBAN:</b><br/><code>PK11MEZN0000300114513649</code></p><div style={{display:"flex",justifyContent:"center",padding:"16px"}}><img src={"https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=PK11MEZN0000300114513649"} alt="Meezan Bank IBAN QR code" width="240" height="240"/></div><p className="hint">Scan the QR code or copy the IBAN to make your bank transfer. Enter the transaction reference below. Funds are credited after admin verification.</p></div>}<form className="panel form" onSubmit={createPayment}><h2>Request wallet top-up</h2><label>Payment method<select value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value)}>{["JazzCash","Easypaisa","Bank Transfer","Binance / USDT"].map(x=><option key={x}>{x}</option>)}</select></label><label>Amount (PKR)<input type="number" min="1" max="10000000" step=".01" required value={amount} onChange={e=>setAmount(e.target.value)}/></label><label>Transaction reference<input value={reference} onChange={e=>setReference(e.target.value)} placeholder="Transaction ID"/></label><button className="primary" disabled={busy}>Submit payment request</button></form></>}
       {tab==="Referral"&&<><div className="hero"><small>YOUR REFERRAL LINK · 5% COMMISSION</small><h2>Invite friends.<br/><i>Earn rewards.</i></h2><p>Share your link. When a referred user completes a paid order, 5% of that order total is credited to your wallet.</p><div className="panel"><b>{referralCode||"Preparing your referral code…"}</b><p style={{wordBreak:"break-all"}}>{typeof window!=="undefined"&&referralCode?window.location.origin+"/?ref="+referralCode:""}</p><button className="primary" disabled={!referralCode} onClick={()=>{void navigator.clipboard.writeText(window.location.origin+"/?ref="+referralCode).then(()=>setNotice("Referral link copied."));}}>Copy referral link</button></div></div><div className="stats"><div className="panel"><small>REFERRAL EARNINGS</small><h2>{money(referralCommissions.reduce((sum,x)=>sum+Number(x.commission_amount||0),0))}</h2></div><div className="panel"><small>COMPLETED REFERRAL ORDERS</small><h2>{referralCommissions.length}</h2></div></div><div className="panel"><h2>🏆 Top 10 Referral Leaders</h2><p className="hint">Ranked by total completed referral commission. Referral codes are shown instead of personal details.</p><Table headers={["Rank","Referral code","Completed orders","Total earned"]} rows={referralLeaderboard.map((x,i)=>[String(i+1),x.referral_code,String(x.referral_orders),money(x.total_earned)])}/></div><div className="panel"><h2>Referral commissions</h2><Table headers={["Order total","Your 5% commission","Date"]} rows={referralCommissions.map(x=>[money(x.order_total),money(x.commission_amount),new Date(x.created_at).toLocaleDateString()])}/><p className="hint">Commission is credited automatically when your referred user order is marked completed by the admin.</p></div></>}
       {tab==="Customer Support"&&<>
