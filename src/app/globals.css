@@ -167,3 +167,9 @@ footer:after{content:"  •  Merry Christmas 🎄";color:#9bcab8;letter-spacing:
 /* Align the Telegram Support shortcut to the right side of the sidebar */
 .sidebar > .telegramSupport:not(.telegramChannel){width:max-content;max-width:100%;align-self:flex-end;margin-left:auto;margin-right:4px}
 @media(max-width:700px){.sidebar > .telegramSupport:not(.telegramChannel){margin:8px 0 4px auto}}
+
+
+/* Keep the mobile quick menu fully inside the viewport, outside the sidebar edge */
+@media(max-width:700px){
+  .sidebarTop .cornerMenu{position:fixed;top:76px;right:12px;left:auto;width:min(300px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 92px);overflow-y:auto;overscroll-behavior:contain;z-index:9999}
+}
