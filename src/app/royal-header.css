@@ -1,0 +1,78 @@
+/* Refined royal WAQAS SMM mobile header — scoped to the header only */
+@media (max-width:700px) {
+  .mobileTopbar {
+    min-height:78px!important;
+    padding:10px 14px!important;
+    gap:12px!important;
+    justify-content:flex-start!important;
+    background:
+      radial-gradient(ellipse at 88% 0%,rgba(47,137,205,.18),transparent 44%),
+      linear-gradient(108deg,#070d18 0%,#0b192b 58%,#101b30 100%)!important;
+    border-bottom:1px solid rgba(111,190,239,.25)!important;
+    box-shadow:0 9px 28px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.035)!important;
+  }
+  .mobileHamburger {
+    order:0!important;
+    flex:0 0 45px!important;
+    width:45px!important;
+    height:45px!important;
+    border:1px solid rgba(105,190,239,.42)!important;
+    border-radius:13px!important;
+    background:linear-gradient(145deg,#193956,#0d1c30)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 5px 15px rgba(0,0,0,.34),0 0 15px rgba(55,156,216,.12)!important;
+  }
+  .mobileHamburger span {background:#e5f6ff!important;width:19px!important;height:2px!important}
+  .mobileBrandLockup {
+    order:1!important;
+    margin-left:auto!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:flex-end!important;
+    gap:9px!important;
+    min-width:0!important;
+  }
+  .wmCrest {
+    flex:0 0 56px!important;
+    width:56px!important;
+    height:56px!important;
+    border-radius:15px!important;
+    border:1px solid rgba(237,194,94,.62)!important;
+    background:
+      radial-gradient(circle at 34% 18%,rgba(255,229,158,.22),transparent 48%),
+      linear-gradient(145deg,#18283c,#091321 76%)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 5px 18px rgba(0,0,0,.38),0 0 20px rgba(218,169,74,.17)!important;
+  }
+  .wmCrest svg {width:51px!important;height:51px!important}
+  .mobileBrandWords {gap:4px!important;align-items:flex-end!important}
+  .mobileBrandWords b {
+    color:#f5f7fb!important;
+    font-size:19px!important;
+    font-weight:900!important;
+    line-height:1.04!important;
+    letter-spacing:1.15px!important;
+    text-shadow:0 2px 12px rgba(0,0,0,.4)!important;
+  }
+  .mobileBrandWords i {
+    color:#edc56c!important;
+    background:linear-gradient(100deg,#fff0b2,#e4b64e 58%,#fff0b2);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+    text-shadow:none!important;
+  }
+  .mobileBrandWords small {
+    color:#9db4ce!important;
+    font-size:7px!important;
+    font-weight:750!important;
+    letter-spacing:1.15px!important;
+    line-height:1.2!important;
+  }
+}
+@media(max-width:370px) {
+  .mobileTopbar {gap:8px!important;padding-inline:9px!important}
+  .mobileHamburger {flex-basis:42px!important;width:42px!important;height:42px!important}
+  .wmCrest {flex-basis:48px!important;width:48px!important;height:48px!important}
+  .wmCrest svg {width:44px!important;height:44px!important}
+  .mobileBrandWords b {font-size:17px!important;letter-spacing:.9px!important}
+  .mobileBrandWords small {font-size:6px!important;letter-spacing:.9px!important}
+}
