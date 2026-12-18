@@ -283,7 +283,10 @@ export default function Home() {
       <div className="navlabel">WORKSPACE</div>
       <nav>{nav.map(n=><button key={n} className={tab===n?"nav active":"nav"} onClick={()=>{setTab(n);setNotice("");setMobileNavOpen(false);}}>{n}</button>)}</nav>
       <a className="telegramSupport" href="https://t.me/redlofer" target="_blank" rel="noopener noreferrer">✈ Telegram Support</a>
-      <a className="telegramSupport telegramChannel" href="https://t.me/WaqasInsights" target="_blank" rel="noopener noreferrer">✈ Waqas Insights Telegram Channel</a>
+      <a className="telegramChannel3d" href="https://t.me/WaqasInsights" target="_blank" rel="noopener noreferrer" aria-label="Open Waqas Insights Telegram channel">
+        <span className="telegram3dIcon"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23"/><path d="m10 23 26-10-6.5 25-7.2-9-5.7 4.6 1-8.1L34 17 15.5 28.2Z"/></svg></span>
+        <span className="telegram3dText"><b>Waqas Insights</b><small>Join our Telegram channel</small></span><span className="telegram3dArrow">↗</span>
+      </a>
       <div className="account"><b>{session.user.email}</b><button onClick={signOut}>Sign out</button></div>
     </aside>
     <section className="content">
