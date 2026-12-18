@@ -67,6 +67,8 @@ export default function Home() {
     else setEarnings(earningRes.data || []);
     if (payoutRes.error) setNotice(payoutRes.error.message);
     else setPayouts(payoutRes.data || []);
+    if (workerRes.error) setNotice(workerRes.error.message);
+    else setWorkers(workerRes.data || []);
   }, []);
 
   useEffect(() => {
