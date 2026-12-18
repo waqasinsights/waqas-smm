@@ -189,3 +189,85 @@ footer:after{content:"  •  Merry Christmas 🎄";color:#9bcab8;letter-spacing:
   .sidebar{position:relative;z-index:1000}
   .sidebarTop .cornerMenu{position:fixed;z-index:10010}
 }
+
+
+/* Professional Smart Order Tracking */
+.orderTrackingPage{display:grid;gap:15px}
+.orderTrackingIntro{display:flex;align-items:center;justify-content:space-between;gap:20px;background:radial-gradient(circle at 90% 5%,rgba(79,184,245,.16),transparent 32%),linear-gradient(120deg,#132c46,#102136);border-color:rgba(100,180,229,.32)}
+.orderTrackingIntro h2{font-size:22px;margin:9px 0 7px}
+.orderTrackingIntro p{color:#a9bfd4;font-size:12px;line-height:1.65;margin:0;max-width:520px}
+.trackingRefresh{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.trackingRefresh small{color:#93abc2;font-size:10px}
+.syncDot{width:7px;height:7px;border-radius:50%;background:#55d6a5;box-shadow:0 0 0 4px rgba(85,214,165,.1),0 0 12px rgba(85,214,165,.55)}
+.trackingRefresh .secondary{padding:9px 12px;font-size:10px}
+.orderOverview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.orderOverview .panel{display:grid;gap:8px;margin:0}
+.orderOverview small,.orderDetailsGrid small{color:#8ca6c0;font-size:9px;font-weight:850;letter-spacing:1.15px}
+.orderOverview strong{font-size:26px;letter-spacing:-.8px;color:#f1f8ff}
+.orderOverview span{font-size:10px;color:#829bb5}
+.orderFilters{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(180px,.6fr);gap:14px;align-items:end}
+.orderFilters label{margin:0}
+.orderCardList{display:grid;gap:12px}
+.orderTrackCard{margin:0;padding:20px 21px;border-color:rgba(104,162,204,.24);background:linear-gradient(145deg,rgba(17,34,54,.98),rgba(10,21,36,.98))}
+.orderCardTop{display:flex;justify-content:space-between;align-items:flex-start;gap:15px}
+.orderKicker{color:#77caff;font-size:9px;font-weight:850;letter-spacing:1.4px}
+.orderCardTop h3{font-size:15px;margin:7px 0 5px;color:#f0f6ff}
+.orderDate{font-size:10px;color:#8199b3}
+.orderStatus{display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:30px;padding:7px 11px;font-size:9px;font-weight:850;text-transform:capitalize;white-space:nowrap}
+.status-pending{color:#ffdc9a;background:rgba(151,105,31,.16);border-color:rgba(226,177,86,.28)}
+.status-processing{color:#9bdcff;background:rgba(40,132,184,.16);border-color:rgba(91,184,235,.3)}
+.status-completed{color:#9df0c8;background:rgba(38,145,101,.16);border-color:rgba(86,202,151,.3)}
+.status-rejected,.status-failed{color:#ffb3bd;background:rgba(169,58,76,.15);border-color:rgba(220,100,118,.3)}
+.status-cancelled{color:#c1cddd;background:rgba(105,123,145,.14);border-color:rgba(145,162,181,.25)}
+.status-partial{color:#e2c5ff;background:rgba(133,83,176,.16);border-color:rgba(180,129,222,.3)}
+.orderProgressMeta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:19px 0 9px}
+.orderProgressMeta b{font-size:11px;color:#dceafa}
+.orderProgressMeta span{font-size:10px;color:#8ba6bf}
+.orderProgressBar{height:7px;border-radius:20px;overflow:hidden;background:#081421;border:1px solid rgba(114,158,193,.16)}
+.orderProgressBar span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#2999e2,#75d3ff);box-shadow:0 0 14px rgba(67,174,235,.28);transition:width .35s ease}
+.orderProgressBar.isTerminal span{background:linear-gradient(90deg,#b17b55,#e4b48b)}
+.orderSteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:17px 0 18px}
+.orderStep{display:flex;align-items:center;gap:8px;color:#738aa3;font-size:10px}
+.orderStep i{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;border:1px solid #344b63;background:#0a1726;color:#8299b0;font-size:9px;font-style:normal;font-weight:800;flex:0 0 22px}
+.orderStep.reached{color:#c7e9ff}
+.orderStep.reached i{color:#061725;background:#77d0ff;border-color:#77d0ff}
+.orderTerminalNote{margin:-5px 0 16px;color:#e8c5a6;font-size:10px;line-height:1.6}
+.orderDetailsGrid{display:grid;grid-template-columns:.7fr .8fr 2fr;gap:12px;padding:14px 0;border-top:1px solid rgba(128,163,194,.14);border-bottom:1px solid rgba(128,163,194,.14)}
+.orderDetailsGrid>div{display:grid;gap:7px;min-width:0}
+.orderDetailsGrid b{font-size:12px;color:#edf6ff}
+.orderTarget a{font-size:10px;color:#85ceff;overflow-wrap:anywhere;text-decoration:none}
+.orderTarget a:hover{text-decoration:underline}
+.orderCardFooter{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px}
+.orderCardFooter span{font-size:9px;color:#7891aa;overflow-wrap:anywhere}
+.orderCardFooter code{font-size:9px}
+.orderCardFooter .linkButton{padding:4px 0;white-space:nowrap}
+.emptyOrders{text-align:center;padding:35px 20px}
+.emptyOrders>span{font-size:30px;color:#7ccfff}
+.emptyOrders h3{margin:10px 0 6px}
+.emptyOrders p{color:#8ea5bd;font-size:11px}
+.emptyOrders .primary{margin-top:6px}
+.trackingFootnote{font-size:10px;line-height:1.6;color:#718ba5;margin:0 2px 10px}
+@media(max-width:700px){
+ .orderTrackingIntro{display:grid;gap:14px;padding:18px}
+ .orderTrackingIntro h2{font-size:19px}
+ .trackingRefresh{justify-content:flex-start}
+ .orderOverview{gap:8px}
+ .orderOverview .panel{padding:13px}
+ .orderOverview strong{font-size:22px}
+ .orderOverview span{font-size:9px}
+ .orderFilters{grid-template-columns:1fr;gap:0}
+ .orderTrackCard{padding:16px 14px}
+ .orderCardTop{gap:8px}
+ .orderCardTop h3{font-size:13px;line-height:1.5}
+ .orderStatus{font-size:8px;padding:6px 8px}
+ .orderProgressMeta{margin-top:16px}
+ .orderProgressMeta b{font-size:10px}
+ .orderProgressMeta span{font-size:9px}
+ .orderSteps{gap:4px}
+ .orderStep{display:grid;justify-items:start;gap:5px;font-size:9px;line-height:1.3}
+ .orderStep i{width:20px;height:20px;flex-basis:20px}
+ .orderDetailsGrid{grid-template-columns:.7fr .8fr;gap:13px}
+ .orderTarget{grid-column:1/-1}
+ .orderCardFooter{align-items:flex-start}
+ .orderCardFooter span{max-width:68%}
+}
