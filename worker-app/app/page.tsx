@@ -8,7 +8,7 @@ type Task = { id: string; title: string; category: string; description: string; 
 type Assignment = { id: string; task_id: string; worker_id: string; status: string; reserved_at: string; task?: Task };
 type Submission = { id: string; assignment_id: string; worker_id: string; delivery_url: string; note: string; status: string; admin_note: string; created_at: string; assignment?: { task_id: string; task?: Task } };
 type Earning = { id: string; amount: number; entry_type: string; description: string; created_at: string };
-type Payout = { id: string; amount: number; method: string; account_details: string; status: string; created_at: string };
+type Payout = { id: string; worker_id: string; amount: number; method: string; account_details: string; status: string; created_at: string };
 const nav = ["Overview", "Available tasks", "My submissions", "Earnings", "Profile"];
 const money = (n: number) => "$" + Number(n || 0).toFixed(2);
 
@@ -92,7 +92,7 @@ export default function Home() {
   const pendingSubmissions = submissions.filter(s => s.status === "pending");
   const approvedTotal = earnings.filter(e => e.entry_type !== "withdrawal").reduce((sum, e) => sum + Number(e.amount), 0);
   const withdrawnTotal = earnings.filter(e => e.entry_type === "withdrawal").reduce((sum, e) => sum + Number(e.amount), 0);
-  const balance = approvedTotal - withdrawnTotal;
+  const pendingPayoutTotal = payouts.filter(p => p.status === "pending" || p.status === "approved").reduce((sum, p) => sum + Number(p.amount), 0);\n  const balance = approvedTotal - withdrawnTotal - pendingPayoutTotal;
 
   async function authSubmit(e: FormEvent) {
     e.preventDefault();
@@ -163,7 +163,7 @@ export default function Home() {
     const amount = Number(payoutAmount);
     if (!Number.isFinite(amount) || amount <= 0 || amount > balance) { setNotice("Enter an amount within your available balance."); return; }
     setBusy(true);
-    const { error } = await supabase.from("worker_payout_requests").insert({ worker_id: user.id, amount, method: payoutMethod, account_details: payoutDetails.trim() });
+    const { error } = await supabase.rpc("worker_request_payout", { p_amount: amount, p_method: payoutMethod, p_account_details: payoutDetails.trim() });
     setBusy(false);
     if (error) setNotice(error.message);
     else { setNotice("Payout request sent to admin for review. Payment is not automatic."); setPayoutAmount(""); setPayoutDetails(""); await refreshData(user); }
@@ -172,12 +172,11 @@ export default function Home() {
   async function updatePayout(p: Payout, status: "approved" | "rejected" | "paid") {
     if (!supabase || !user) return;
     setBusy(true);
-    const { error } = await supabase.from("worker_payout_requests").update({ status, reviewed_by: user.id, reviewed_at: new Date().toISOString() }).eq("id", p.id);
-    if (!error && status === "paid") {
-      await supabase.from("worker_earnings").insert({ worker_id: p.worker_id, amount: p.amount, entry_type: "withdrawal", description: "Payout " + p.method, created_by: user.id });
-    }
+    const result = status === "paid"
+      ? await supabase.rpc("worker_mark_payout_paid", { p_payout_id: p.id })
+      : await supabase.from("worker_payout_requests").update({ status, reviewed_by: user.id, reviewed_at: new Date().toISOString() }).eq("id", p.id);
     setBusy(false);
-    if (error) setNotice(error.message);
+    if (result.error) setNotice(result.error.message);
     else { setNotice("Payout marked " + status + "."); await refreshData(user); }
   }
 
