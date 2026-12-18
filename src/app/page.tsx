@@ -292,7 +292,7 @@ export default function Home() {
       {tab==="My Orders"&&<div className="orderTrackingPage">
         <div className="orderTrackingIntro panel">
           <div><small className="eyebrow">ORDER CENTER</small><h2>Track every campaign</h2><p>Follow order status, review campaign details and check the latest updates in one place.</p></div>
-          <div className="trackingRefresh"><span className="syncDot"></span><small>{lastOrderSync?"Auto-refresh · every 30 sec":"Connecting…"}</small><button type="button" className="secondary" disabled={busy} onClick={()=>{if(session)void refresh(session);}}>↻ Refresh</button></div>
+          <div className="trackingRefresh"><span className="syncDot"></span><small>{lastOrderSync?"Auto-refresh · every 30 sec":"Connecting…"}</small><button type="button" className="secondary" disabled={busy} onClick={async()=>{if(session){await refresh(session);setLastOrderSync(new Date());}}}>↻ Refresh</button></div>
         </div>
         <div className="orderOverview">
           <div className="panel"><small>TOTAL ORDERS</small><strong>{orders.length}</strong><span>All campaigns</span></div>
