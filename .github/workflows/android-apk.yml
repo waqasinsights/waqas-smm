@@ -28,8 +28,8 @@ jobs:
       - name: Build release APK
         run: >
           flutter build apk --release
-          --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }}
-          --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          --dart-define=SUPABASE_URL=https://iwmhsteaarpprtikthyl.supabase.co
+          --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_sbWQHETfaj1PuoowQbiQRg_0GQ_7O2m
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
