@@ -19,6 +19,7 @@ Separate Next.js worker portal for genuine creative and digital-marketing work.
 - Admin payout rejection or paid marking; paid withdrawals are recorded atomically.
 - Row Level Security on every worker table. Admin authorization uses the trusted `app_metadata.worker_role` claim, never editable user metadata.
 - Worker data uses separate `worker_*` tables and does not modify the existing WAQAS SMM order/wallet tables.
+- PR.SOCIAL server-side API-key verification and a read-only approved service catalogue at `/prsocial`. The API key is never sent to the browser.
 
 ## Supabase setup
 
@@ -39,12 +40,19 @@ In Supabase Dashboard:
 
 After the first admin signs in, they can publish tasks and review work in the Admin panel.
 
+## PR.SOCIAL setup
+
+- Add `PR_SOCIAL_WORKER_API_KEY` as a server-side Vercel Environment Variable for the `waqas-worker` project (Production and Preview as needed).
+- PR.SOCIAL keys begin with `prsa_`. Never expose the key in client code or send it in chat.
+- Redeploy after changing the environment variable.
+- Open `https://waqas-worker.vercel.app/prsocial` and select **Refresh connection**. The status verifies the key against the read-only `GET /services` endpoint.
+- The catalogue intentionally hides artificial-engagement actions. This portal does not take or report PR.SOCIAL orders, and PR.SOCIAL operator earnings are not automatically distributed to individual workers.
+
 ## Worker task and payout rules
 
 - Tasks are for genuine design, video editing, writing, moderation, and other legitimate deliverables.
 - Workers submit a delivery URL and note; admins review before rewards are credited.
 - Payout requests are balance-checked in the database, and payment is still manual. Mark a payout as paid only after the actual transfer is completed.
-- The PR.SOCIAL API is not connected. Its operator balance does not automatically distribute earnings to individual workers. Any future approved integration must remain server-side and comply with provider/platform rules.
 - Do not use this portal to automate fake followers, likes, views, subscriptions, or artificial traffic.
 
 ## Deployment
