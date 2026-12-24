@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
       const url = String(order.url || "").trim();
       const reward = Number(order.reward || 0);
       if (!Number.isInteger(orderId) || !account || !url || !Number.isFinite(reward) || reward <= 0) continue;
-      const insert = await db.from("worker_tasks").insert({ title: ("PR.SOCIAL · " + serviceName).slice(0, 140), category: ("PR.SOCIAL " + platform).slice(0, 60), description: action + ". Use assigned account: " + account + ". Open target: " + url + ". Complete the task and submit the proof URL for admin review.", reward, status: "published", created_by: auth.user!.id, provider: "pr.social", provider_order_id: orderId, provider_service_id: serviceId, provider_account: account, provider_url: url, provider_reward: reward });
+      const insert = await db.from("worker_tasks").insert({ title: ("PR.SOCIAL · " + serviceName).slice(0, 140), category: ("PR.SOCIAL " + platform).slice(0, 60), description: action + ". Use assigned account: " + account + ". Open target: " + url + ". Complete the task and submit the proof URL for admin review.", reward, status: "published", created_by: auth.user!.id, due_at: new Date(Date.now() + Number(data.ttl || 600) * 1000).toISOString(), provider: "pr.social", provider_order_id: orderId, provider_service_id: serviceId, provider_account: account, provider_url: url, provider_reward: reward });
       if (insert.error && insert.error.code === "23505") skipped.push(orderId);
       else if (insert.error) throw new Error("Could not save PR.SOCIAL order " + orderId + ": " + insert.error.message);
       else saved.push(orderId);
