@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
         const account = String(order.account || "").trim();
         const targetUrl = String(order.url || "").trim();
         const reward = Number(order.reward || 0);
-        if (!Number.isInteger(orderId) || !account || !/^https?:\\/\\//i.test(targetUrl) || !Number.isFinite(reward) || reward <= 0) {
+        if (!Number.isInteger(orderId) || !account || !(targetUrl.startsWith("https://") || targetUrl.startsWith("http://")) || !Number.isFinite(reward) || reward <= 0) {
           invalid++;
           continue;
         }
