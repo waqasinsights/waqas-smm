@@ -4,7 +4,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 
-type Task = { id: string; title: string; category: string; description: string; reward: number; status: string; created_at: string; provider?: string | null; provider_order_id?: number | null; provider_service_id?: number | null; provider_account?: string | null; provider_url?: string | null; provider_reward?: number | null; provider_reported_at?: string | null };
+type Task = { id: string; title: string; category: string; description: string; reward: number; status: string; created_at: string; provider?: string | null; provider_order_id?: number | null; provider_service_id?: number | null; provider_account?: string | null; provider_url?: string | null; provider_reward?: number | null; provider_reported_at?: string | null; due_at?: string | null };
 type Assignment = { id: string; task_id: string; worker_id: string; status: string; reserved_at: string; task?: Task };
 type Submission = { id: string; assignment_id: string; worker_id: string; delivery_url: string; note: string; status: string; admin_note: string; created_at: string; assignment?: { task_id: string; task?: Task } };
 type Earning = { id: string; amount: number; entry_type: string; description: string; created_at: string };
@@ -93,7 +93,7 @@ export default function Home() {
   }, [refreshData]);
 
   const assignedTaskIds = useMemo(() => new Set(assignments.map(a => a.task_id)), [assignments]);
-  const available = tasks.filter(t => t.status === "published" && !assignedTaskIds.has(t.id) && (filter === "All" || t.category === filter));
+  const available = tasks.filter(t => t.status === "published" && (!t.due_at || new Date(t.due_at).getTime() > Date.now()) && !assignedTaskIds.has(t.id) && (filter === "All" || t.category === filter));
   const categories = ["All", ...Array.from(new Set(tasks.map(t => t.category)))];
   const pendingSubmissions = submissions.filter(s => s.status === "pending");
   const approvedTotal = earnings.filter(e => e.entry_type !== "withdrawal").reduce((sum, e) => sum + Number(e.amount), 0);
@@ -126,6 +126,7 @@ export default function Home() {
 
   async function reserveTask(task: Task) {
     if (!supabase || !user) return;
+    if (task.due_at && new Date(task.due_at).getTime() <= Date.now()) { setNotice("This provider task has expired. Refresh the task list."); return; }
     setBusy(true);
     const { error } = await supabase.from("worker_assignments").insert({ task_id: task.id, worker_id: user.id, provider_order_id: task.provider === "pr.social" ? task.provider_order_id : null });
     setBusy(false);
