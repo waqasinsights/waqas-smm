@@ -56,10 +56,11 @@ export default function PRSocialWorkerDashboard() {
   async function getOrders(e:React.FormEvent) {
     e.preventDefault();setBusy(true);setOrders([]);
     try {
-      const d=await callApi("/api/prsocial/orders",{service_id:Number(serviceId),count:Number(count)});
+      const selectedService=services.find(s=>String(s.service_id)===serviceId);
+      const d=await callApi("/api/prsocial/orders",{service_id:Number(serviceId),count:Number(count),service_name:selectedService?.name,platform:selectedService?.platform,action:selectedService?.action});
       setOrders(Array.isArray(d.orders)?d.orders:[]);
       setLastFetched(new Date().toLocaleString());
-      setMessage("PR.SOCIAL issued "+(d.issued||0)+" order assignments. Time limit: "+(d.ttl||600)+" seconds.");
+      setMessage("PR.SOCIAL issued "+(d.issued||0)+" orders; saved "+(d.saved_tasks||0)+" to Available Tasks; duplicates "+((d.duplicate_order_ids||[]).length)+". Time limit: "+(d.ttl||600)+" seconds.");
     } catch(e) {setMessage(e instanceof Error?e.message:"Could not get orders.");}
     finally {setBusy(false);}
   }
@@ -112,7 +113,7 @@ export default function PRSocialWorkerDashboard() {
       </section>
       <section style={panel}>
         <h2>3. Receive orders in Waqas Worker</h2>
-        <p style={muted}>Orders taken from PR.SOCIAL are reserved for 600 seconds. Complete them with the assigned linked account, then report the result.</p>
+        <p style={muted}>Orders taken from PR.SOCIAL are saved directly into the main Waqas Worker Available Tasks list. Each task keeps its assigned account and target link. Workers submit proof; after admin approval, the completion is reported to PR.SOCIAL.</p>
         <form onSubmit={getOrders} style={{display:"grid",gridTemplateColumns:"2fr 1fr auto",gap:12,alignItems:"end"}}>
           <label style={muted}>Service<select required style={input} value={serviceId} onChange={e=>setServiceId(e.target.value)}><option value="">Choose service</option>{services.map(s=><option key={s.service_id} value={s.service_id}>{"#"+s.service_id+" · "+s.name+" · "+s.available+" open"}</option>)}</select></label>
           <label style={muted}>Count<input style={input} type="number" min="1" max="200" value={count} onChange={e=>setCount(e.target.value)}/></label>
