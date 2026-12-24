@@ -5,9 +5,11 @@ import { supabase } from "../../lib/supabase";
 
 type Service = { service_id:number; name:string; platform:string; action:string; reward:number; available:number; delay:number };
 type Order = { order_id:number; url:string; account:string; reward?:number };
+type LinkedAccount = { id:number; platform:string; username:string; status:string; check_status:string; tasks_completed:number };
 export default function PRSocialWorkerDashboard() {
   const [services,setServices]=useState<Service[]>([]);
   const [orders,setOrders]=useState<Order[]>([]);
+  const [accounts,setAccounts]=useState<LinkedAccount[]>([]);
   const [token,setToken]=useState("");
   const [admin,setAdmin]=useState(false);
   const [health,setHealth]=useState<any>(null);
@@ -30,8 +32,15 @@ export default function PRSocialWorkerDashboard() {
       const hd=await h.json(); const sd=await s.json();
       setHealth(hd); setServices(Array.isArray(sd.services)?sd.services:[]);
       if (Array.isArray(sd.services)&&sd.services.length) setPlatform(v=>sd.services.some((x:Service)=>x.platform===v)?v:sd.services[0].platform);
-      setToken(session?.data.session?.access_token||"");
-      setAdmin(session?.data.session?.user?.app_metadata?.worker_role==="admin");
+      const accessToken=session?.data.session?.access_token||"";
+      const isAdmin=session?.data.session?.user?.app_metadata?.worker_role==="admin";
+      setToken(accessToken);
+      setAdmin(isAdmin);
+      if (isAdmin && accessToken) {
+        const ar=await fetch("/api/prsocial/accounts",{headers:{"Authorization":"Bearer "+accessToken},cache:"no-store"});
+        const ad=await ar.json();
+        setAccounts(Array.isArray(ad.accounts)?ad.accounts:[]);
+      } else setAccounts([]);
       setMessage(sd.error||hd.message||hd.error||"Provider catalogue loaded.");
       if (Array.isArray(sd.services)&&sd.services.length) setServiceId(v=>v||String(sd.services.find((x:Service)=>x.available>0)?.service_id||sd.services[0].service_id));
     } catch { setMessage("Could not contact the application server."); }
@@ -51,6 +60,8 @@ export default function PRSocialWorkerDashboard() {
     try {
       const d=await callApi("/api/prsocial/accounts",{platform,usernames:usernames.split(/[\\n,]+/).map(x=>x.trim()).filter(Boolean)});
       setMessage("Linked: "+(d.added||0)+" new; "+(d.already_yours||0)+" already linked; check queued: "+(d.check_queued||0)+".");
+      setUsernames("");
+      await refresh();
     } catch(e) {setMessage(e instanceof Error?e.message:"Account linking failed.");}
     finally {setBusy(false);}
   }
@@ -97,12 +108,20 @@ export default function PRSocialWorkerDashboard() {
         </form>
       </section>
       <section style={panel}>
-        <h2>2. Complete PR.SOCIAL service catalogue</h2>
+        <h2>2. Linked accounts</h2>
+        <p style={muted}>PR.SOCIAL only assigns orders to eligible linked accounts. Check status must be passed or skipped before an account can receive work.</p>
+        {accounts.length ? <div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr>{["Platform","Account","Status","Check","Completed"].map(x=><th style={th} key={x}>{x}</th>)}</tr></thead><tbody>{accounts.map(a=><tr key={a.id}><td style={td}>{a.platform}</td><td style={td}>{a.username}</td><td style={td}>{a.status}</td><td style={td}>{a.check_status}</td><td style={td}>{a.tasks_completed}</td></tr>)}</tbody></table></div> : <p style={muted}>No linked accounts are currently visible. Add your own accounts above to start receiving orders.</p>}
+      </section>
+      <section style={panel}>
+        <h2>3. Complete PR.SOCIAL service catalogue</h2>
         <div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr>{["ID","Service","Platform","Action","Reward USD","Open","Delay"].map(x=><th style={th} key={x}>{x}</th>)}</tr></thead><tbody>{services.map(s=><tr key={s.service_id}><td style={td}>{s.service_id}</td><td style={td}>{s.name}</td><td style={td}>{s.platform}</td><td style={td}>{s.action}</td><td style={td}>{"$"+Number(s.reward||0).toFixed(4)}</td><td style={td}>{s.available}</td><td style={td}>{s.delay}s</td></tr>)}</tbody></table></div>
       </section>
       <section style={panel}>
-        <h2>3. Receive orders in Waqas Worker</h2>
-        <p style={muted}>Orders taken from PR.SOCIAL are saved directly into the main Waqas Worker Available Tasks list. Each task keeps its assigned account and target link. Workers submit proof; after admin approval, the completion is reported to PR.SOCIAL.</p>
+        <h2>4. Automatic order sync</h2>
+        <p style={{color:"#71d6a0",fontWeight:700}}>Enabled · runs every 5 minutes</p>
+        <p style={muted}>The scheduler rotates through available YouTube, TikTok, Instagram and Telegram services, imports up to 5 assignments per service batch, and skips duplicates. PR.SOCIAL holds each assignment for 10 minutes, so workers must complete it and submit proof promptly. Admin approval sends the completion report to PR.SOCIAL.</p>
+        <h2>5. Manual order check</h2>
+        <p style={muted}>Use this only when you want to pull a service immediately. Imported orders appear in the main Waqas Worker Available Tasks list with the assigned account and target link.</p>
         <form onSubmit={getOrders} style={{display:"grid",gridTemplateColumns:"2fr 1fr auto",gap:12,alignItems:"end"}}>
           <label style={muted}>Service<select required style={input} value={serviceId} onChange={e=>setServiceId(e.target.value)}><option value="">Choose service</option>{services.map(s=><option key={s.service_id} value={s.service_id}>{"#"+s.service_id+" · "+s.name+" · "+s.available+" open"}</option>)}</select></label>
           <label style={muted}>Count<input style={input} type="number" min="1" max="200" value={count} onChange={e=>setCount(e.target.value)}/></label>
