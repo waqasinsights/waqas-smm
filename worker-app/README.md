@@ -19,7 +19,9 @@ Separate Next.js worker portal for genuine creative and digital-marketing work.
 - Admin payout rejection or paid marking; paid withdrawals are recorded atomically.
 - Row Level Security on every worker table. Admin authorization uses the trusted `app_metadata.worker_role` claim, never editable user metadata.
 - Worker data uses separate `worker_*` tables and does not modify the existing WAQAS SMM order/wallet tables.
-- PR.SOCIAL server-side API-key verification and a read-only approved service catalogue at `/prsocial`. The API key is never sent to the browser.
+- PR.SOCIAL server-side API-key verification, account linking and account-status listing, service catalogue, manual order intake, and completion reporting.
+- Supabase pg_cron + pg_net scheduled PR.SOCIAL order intake every 5 minutes. The sync rotates through YouTube, TikTok, Instagram and Telegram services, saves account-specific assignments to `worker_tasks`, and skips duplicate order/account pairs.
+- PR.SOCIAL completion reports are sent after a worker submits proof and an administrator approves the submission. The API key and cron secret remain server-side; the cron insert RPC validates a SHA-256 secret hash and uses a private configuration table.
 
 ## Supabase setup
 
@@ -42,11 +44,11 @@ After the first admin signs in, they can publish tasks and review work in the Ad
 
 ## PR.SOCIAL setup
 
-- Add `PR_SOCIAL_WORKER_API_KEY` as a server-side Vercel Environment Variable for the `waqas-worker` project (Production and Preview as needed).
-- PR.SOCIAL keys begin with `prsa_`. Never expose the key in client code or send it in chat.
-- Redeploy after changing the environment variable.
-- Open `https://waqas-worker.vercel.app/prsocial` and select **Refresh connection**. The status verifies the key against the read-only `GET /services` endpoint.
-- The catalogue intentionally hides artificial-engagement actions. This portal does not take or report PR.SOCIAL orders, and PR.SOCIAL operator earnings are not automatically distributed to individual workers.
+- `PR_SOCIAL_WORKER_API_KEY` is stored as a server-side Vercel Environment Variable for the `waqas-worker` project.
+- `CRON_SECRET` is stored as a sensitive Production environment variable in Vercel. Its SHA-256 hash is held in a private Supabase configuration table; the original value is also held in Supabase Vault for the scheduler.
+- Supabase `pg_cron` and `pg_net` run the scheduled sync every 5 minutes.
+- Open `https://waqas-worker.vercel.app/prsocial`, sign in as an administrator, and link eligible accounts. The page lists linked account status and the available service catalogue.
+- Orders are only issued to accounts linked and eligible under the PR.SOCIAL key. PR.SOCIAL holds each issued order/account assignment for 600 seconds; workers must complete the action and submit proof promptly. After admin approval, the exact order/account pair is reported to PR.SOCIAL.
 
 ## Worker task and payout rules
 
