@@ -4,6 +4,24 @@ import { prSocialUrl, readProviderJson, requireWorkerAdmin } from "../../../../l
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+export async function GET(request: NextRequest) {
+  const auth = await requireWorkerAdmin(request);
+  if (auth.error) return auth.error;
+  try {
+    const url = prSocialUrl("accounts");
+    url.searchParams.set("page", "1");
+    url.searchParams.set("limit", "100");
+    const response = await fetch(url, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+    });
+    const data = await readProviderJson(response);
+    return NextResponse.json(data);
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Could not list linked accounts." }, { status: 502 });
+  }
+}
+
 export async function POST(request: NextRequest) {
   const auth = await requireWorkerAdmin(request);
   if (auth.error) return auth.error;
