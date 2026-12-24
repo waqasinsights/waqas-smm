@@ -29,6 +29,7 @@ export default function PRSocialWorkerDashboard() {
       ]);
       const hd=await h.json(); const sd=await s.json();
       setHealth(hd); setServices(Array.isArray(sd.services)?sd.services:[]);
+      if (Array.isArray(sd.services)&&sd.services.length) setPlatform(v=>sd.services.some((x:Service)=>x.platform===v)?v:sd.services[0].platform);
       setToken(session?.data.session?.access_token||"");
       setAdmin(session?.data.session?.user?.app_metadata?.worker_role==="admin");
       setMessage(sd.error||hd.message||hd.error||"Provider catalogue loaded.");
@@ -64,18 +65,6 @@ export default function PRSocialWorkerDashboard() {
     } catch(e) {setMessage(e instanceof Error?e.message:"Could not get orders.");}
     finally {setBusy(false);}
   }
-  async function report(o:Order) {
-    if(!window.confirm("Have you actually completed this order using the assigned account?"))return;
-    setBusy(true);
-    try {
-      const d=await callApi("/api/prsocial/report",{reports:[{order_id:o.order_id,account:o.account}]});
-      const item=(d.results||[]).find((x:any)=>x.order_id===o.order_id&&x.account===o.account);
-      if(item?.ok) setOrders(v=>v.filter(x=>!(x.order_id===o.order_id&&x.account===o.account)));
-      setMessage(item?.ok?"Completion accepted by PR.SOCIAL.":("Report result: "+(item?.error||"not accepted")));
-    } catch(e) {setMessage(e instanceof Error?e.message:"Report failed.");}
-    finally {setBusy(false);}
-  }
-
   const panel:React.CSSProperties={background:"#131720",border:"1px solid #29313e",borderRadius:14,padding:18,marginBottom:14};
   const input:React.CSSProperties={display:"block",width:"100%",background:"#090d14",color:"white",border:"1px solid #394354",borderRadius:8,padding:10,marginTop:6};
   const button:React.CSSProperties={background:"#d9b765",color:"#111",border:0,borderRadius:8,padding:"11px 16px",fontWeight:700};
@@ -120,9 +109,9 @@ export default function PRSocialWorkerDashboard() {
           <button style={button} disabled={busy||!admin||!serviceId}>Get orders</button>
         </form>
         <p style={muted}>Last fetched: {lastFetched||"—"} · Loaded: {orders.length}</p>
-        {orders.length>0?<div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr>{["Order","Assigned account","Target","Reward","Action"].map(x=><th style={th} key={x}>{x}</th>)}</tr></thead><tbody>{orders.map((o,i)=><tr key={o.order_id+"-"+o.account+"-"+i}><td style={td}>{o.order_id}</td><td style={td}>{o.account}</td><td style={{...td,maxWidth:280,overflowWrap:"anywhere"}}><a href={o.url} target="_blank" rel="noreferrer" style={{color:"#d9b765"}}>{o.url}</a></td><td style={td}>{"$"+Number(o.reward||0).toFixed(4)}</td><td style={td}><button style={button} disabled={busy||!admin} onClick={()=>void report(o)}>Report completed</button></td></tr>)}</tbody></table></div>:<p style={muted}>No orders loaded. Link eligible accounts, select a service and press Get orders.</p>}
+        {orders.length>0?<div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr>{["Order","Assigned account","Target","Reward","Status"].map(x=><th style={th} key={x}>{x}</th>)}</tr></thead><tbody>{orders.map((o,i)=><tr key={o.order_id+"-"+o.account+"-"+i}><td style={td}>{o.order_id}</td><td style={td}>{o.account}</td><td style={{...td,maxWidth:280,overflowWrap:"anywhere"}}><a href={o.url} target="_blank" rel="noreferrer" style={{color:"#d9b765"}}>{o.url}</a></td><td style={td}>{"$"+Number(o.reward||0).toFixed(4)}</td><td style={td}><span style={{color:"#71d6a0",fontWeight:700}}>Saved to Available Tasks</span></td></tr>)}</tbody></table></div>:<p style={muted}>No orders loaded. Link eligible accounts, select a service and press Get orders.</p>}
       </section>
-      <p style={muted}>API token remains server-side. Only Waqas Worker administrators can link accounts, pull orders and report completions. Report only work that has actually been completed.</p>
+      <p style={muted}>API token remains server-side. Only Waqas Worker administrators can link accounts and pull orders. Completion is reported to PR.SOCIAL only after a worker submits proof and an administrator approves it.</p>
     </div>
   </main>;
 }
