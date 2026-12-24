@@ -11,7 +11,7 @@ type Earning = { id: string; amount: number; entry_type: string; description: st
 type Payout = { id: string; worker_id: string; amount: number; method: string; account_details: string; status: string; created_at: string };
 type WorkerProfile = { user_id: string; display_name: string; phone: string; created_at: string };
 const nav = ["Overview", "Available tasks", "My submissions", "Earnings", "Profile"];
-const money = (n: number) => "$" + Number(n || 0).toFixed(2);
+const money = (n: number) => { const value = Number(n || 0); return "$" + value.toFixed(value !== 0 && Math.abs(value) < 0.01 ? 4 : 2); };
 
 export default function Home() {
   const [user, setUser] = useState<User | null>(null);
