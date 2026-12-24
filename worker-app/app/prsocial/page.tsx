@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "../../../lib/supabase";
+import type { FormEvent } from "react";
+import { supabase } from "../../lib/supabase";
 
 type Service = { service_id:number; name:string; platform:string; action:string; reward:number; available:number; delay:number };
 type Order = { order_id:number; url:string; account:string; reward?:number };
@@ -44,7 +45,7 @@ export default function PRSocialWorkerDashboard() {
     if(!r.ok||d.error) throw new Error(d.error||"Provider request failed.");
     return d;
   }
-  async function link(e:React.FormEvent) {
+  async function link(e:FormEvent) {
     e.preventDefault();setBusy(true);
     try {
       const d=await callApi("/api/prsocial/accounts",{platform,usernames:usernames.split(/[\\n,]+/).map(x=>x.trim()).filter(Boolean)});
