@@ -43,9 +43,12 @@ export async function POST(request: NextRequest) {
     }
 
     const allowed = new Set(["youtube", "tiktok", "instagram", "telegram"]);
-    const services = servicesData.services
-      .filter((s: any) => allowed.has(String(s.platform || "").toLowerCase()) && Number(s.available || 0) > 0 && Number.isInteger(Number(s.service_id)))
-      .slice(0, 40);
+    const matchingServices = servicesData.services
+      .filter((s: any) => allowed.has(String(s.platform || "").toLowerCase()) && Number(s.available || 0) > 0 && Number.isInteger(Number(s.service_id)));
+    const batchSize = 8;
+    const batchCount = Math.max(1, Math.ceil(matchingServices.length / batchSize));
+    const batchSlot = Math.floor(Date.now() / 300000) % batchCount;
+    const services = matchingServices.slice(batchSlot * batchSize, batchSlot * batchSize + batchSize);
 
     let fetched = 0;
     let inserted = 0;
@@ -53,56 +56,67 @@ export async function POST(request: NextRequest) {
     let invalid = 0;
     const errors: string[] = [];
 
-    for (const service of services) {
+    const results = await Promise.all(services.map(async (service: any) => {
       try {
         const response = await fetch("https://api.pr.social/api/v1/getOrders?api_token=" + encodeURIComponent(apiKey), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ service_id: Number(service.service_id), count: 5 }),
           cache: "no-store",
-          signal: AbortSignal.timeout(18000),
+          signal: AbortSignal.timeout(12000),
         });
         const data = await response.json();
         if (!response.ok || data?.error || !Array.isArray(data?.orders)) {
-          errors.push("Service " + service.service_id + ": " + String(data?.error || "order request failed"));
+          return { service, orders: [], ttl: 600, error: String(data?.error || "order request failed") };
+        }
+        return { service, orders: data.orders, ttl: Number(data.ttl || 600), error: "" };
+      } catch (error) {
+        return { service, orders: [], ttl: 600, error: error instanceof Error ? error.message : "unknown error" };
+      }
+    }));
+
+    for (const result of results) {
+      const service = result.service;
+      if (result.error) {
+        errors.push("Service " + service.service_id + ": " + result.error);
+        continue;
+      }
+      for (const order of result.orders) {
+        fetched++;
+        const orderId = Number(order.order_id);
+        const account = String(order.account || "").trim();
+        const targetUrl = String(order.url || "").trim();
+        const reward = Number(order.reward || 0);
+        if (!Number.isInteger(orderId) || !account || !/^https?:\\/\\//i.test(targetUrl) || !Number.isFinite(reward) || reward <= 0) {
+          invalid++;
           continue;
         }
 
-        for (const order of data.orders) {
-          fetched++;
-          const orderId = Number(order.order_id);
-          const account = String(order.account || "").trim();
-          const targetUrl = String(order.url || "").trim();
-          const reward = Number(order.reward || 0);
-          if (!Number.isInteger(orderId) || !account || !/^https?:\/\//i.test(targetUrl) || !Number.isFinite(reward) || reward <= 0) {
-            invalid++;
-            continue;
-          }
-
-          const { data: saved, error } = await db.rpc("worker_prsocial_sync_insert", {
-            p_cron_secret: expected,
-            p_order_id: orderId,
-            p_service_id: Number(service.service_id),
-            p_service_name: String(service.name || "PR.SOCIAL service #" + service.service_id),
-            p_platform: String(service.platform || "social"),
-            p_action: String(service.action || "Complete the assigned social media task"),
-            p_account: account,
-            p_url: targetUrl,
-            p_reward: reward,
-            p_ttl: Math.min(86400, Math.max(60, Number(data.ttl || 600))),
-          });
-          if (error) throw new Error(error.message);
-          if (saved === true) inserted++;
-          else duplicates++;
+        const { data: saved, error } = await db.rpc("worker_prsocial_sync_insert", {
+          p_cron_secret: expected,
+          p_order_id: orderId,
+          p_service_id: Number(service.service_id),
+          p_service_name: String(service.name || "PR.SOCIAL service #" + service.service_id),
+          p_platform: String(service.platform || "social"),
+          p_action: String(service.action || "Complete the assigned social media task"),
+          p_account: account,
+          p_url: targetUrl,
+          p_reward: reward,
+          p_ttl: Math.min(86400, Math.max(60, result.ttl)),
+        });
+        if (error) {
+          errors.push("Order " + orderId + ": " + error.message);
+          continue;
         }
-      } catch (error) {
-        errors.push("Service " + service.service_id + ": " + (error instanceof Error ? error.message : "unknown error"));
+        if (saved === true) inserted++;
+        else duplicates++;
       }
     }
 
     return NextResponse.json({
       ok: true,
       services_checked: services.length,
+      service_batch: (batchSlot + 1) + "/" + batchCount,
       orders_received: fetched,
       tasks_added: inserted,
       duplicates_skipped: duplicates,
